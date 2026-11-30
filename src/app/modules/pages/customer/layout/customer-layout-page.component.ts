@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterOutlet, NavigationEnd } from '@angular/router';
 import { CustomerHeaderComponent } from '../../../shared/partials/sections/customer/header/header.component';
 import { CustomerFooterComponent } from "../../../shared/partials/sections/customer/footer/customer-footer.component";
+import { CustomerMobileNavigationComponent } from '../../../shared/partials/sections/customer/mobile-navigation/customer-mobile-navigation.component';
 import { distinctUntilChanged, filter, map, Subject, takeUntil } from 'rxjs';
 import { BreadcrumbsComponent } from '../../../shared/partials/sections/customer/breadcrumbs/breadcrumbs.component';
 
@@ -19,7 +20,7 @@ import { VideoCallService } from '../../../../core/services/video-call.service';
 @Component({
   selector: 'app-customer-landing-page',
   standalone: true,
-  imports: [CommonModule, CustomerHeaderComponent, RouterOutlet, CustomerFooterComponent, BreadcrumbsComponent],
+  imports: [CommonModule, CustomerHeaderComponent, RouterOutlet, CustomerFooterComponent, CustomerMobileNavigationComponent, BreadcrumbsComponent],
 
   templateUrl: './customer-layout-page.component.html',
 })

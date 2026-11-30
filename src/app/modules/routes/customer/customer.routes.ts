@@ -40,7 +40,8 @@ export const customerRoutes: Routes = [
         data: {
           role: null,
           breadcrumb: 'Provider Details',
-          breadcrumbParent: { label: 'Service Providers', path: '/view_providers' }
+          breadcrumbParent: { label: 'Service Providers', path: '/view_providers' },
+          pageScroll: 'preserve'
         },
         children: [
           {
@@ -82,7 +83,10 @@ export const customerRoutes: Routes = [
         loadComponent: () => import('../../pages/customer/booking-2-schedule/customer-service-schedule.component')
           .then(c => c.CustomerServiceScheduleComponent),
         canActivate: [AuthGuard],
-        data: { breadcrumb: 'Schedule Service' }
+        data: {
+          breadcrumb: 'Checkout',
+          breadcrumbParent: { label: 'Cart', path: '/cart' }
+        }
       },
       {
         path: 'profile',
