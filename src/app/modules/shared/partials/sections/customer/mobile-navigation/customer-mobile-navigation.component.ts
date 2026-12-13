@@ -3,6 +3,7 @@ import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Store } from '@ngrx/store';
+import { authActions } from '../../../../../../store/auth/auth.actions';
 import { selectCheckStatus } from '../../../../../../store/auth/auth.selector';
 
 @Component({
@@ -37,5 +38,10 @@ export class CustomerMobileNavigationComponent {
 
   closeMoreMenu(): void {
     this.isMoreMenuOpen = false;
+  }
+
+  logout(): void {
+    this.closeMoreMenu();
+    this._store.dispatch(authActions.logout({ fromInterceptor: false }));
   }
 }
