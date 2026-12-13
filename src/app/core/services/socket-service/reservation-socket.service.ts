@@ -64,7 +64,7 @@ export class ReservationSocketService extends BaseSocketService {
       this._initiatePaymentSource.next(true);
       this._reservationStatusSource.next(true);
     });
-    
+
     this._onInformReservation((slot: any) => this._informReservationSource.next(slot));
 
     this.listen(this.RESERVATION_ERROR, (err: any) => {
@@ -90,13 +90,15 @@ export class ReservationSocketService extends BaseSocketService {
     this._refreshInProgress = true;
 
     try {
-      await retryTransientSocketRefresh(() => lastValueFrom(this._refreshAccessToken()));
+      const res = await retryTransientSocketRefresh(() => lastValueFrom(this._refreshAccessToken()));
+      this.setAuthToken(res?.token);
       console.log('[ReservationSocket] Token refreshed successfully. Reconnecting socket...');
       this.socket?.connect();
     } catch (error) {
       console.error('[ReservationSocket] Token refresh failed:', error);
       this.socket?.disconnect();
       if (isUnauthorizedSocketRefreshError(error)) {
+        this.setAuthToken(null);
         this._store.dispatch(authActions.logout({
           fromInterceptor: true,
           message: error.message,
@@ -121,40 +123,40 @@ export class ReservationSocketService extends BaseSocketService {
     this.listen(this.INFORM_RESERVATION, (slot: any) => callback(slot));
   }
 
-  private _refreshAccessToken(): Observable<void> {
-    return this._http.post<void>(`${this.reservationApi}/new_access_token`, {}, {
-      withCredentials: true,
-      context: new HttpContext().set(SKIP_AUTH_ERROR_HANDLING, true),
-    });
-  }
+      private _refreshAccessToken(): Observable<{ success: boolean; token?: string }> {
+        return this._http.post<{ success: boolean; token?: string }>(`${this.reservationApi}/new_access_token`, {}, {
+          withCredentials: true,
+          context: new HttpContext().set(SKIP_AUTH_ERROR_HANDLING, true),
+        });
+      }
 
   createReservation(slot: ISendReservation) {
-    this.emit<ISendReservation>(this.CREATE_RESERVATION, slot);
-  }
+        this.emit<ISendReservation>(this.CREATE_RESERVATION, slot);
+      }
 
   releaseReservation(slot: ISendReservation) {
-    this.emit<ISendReservation>(this.RELEASE_RESERVATION, slot);
-  }
+        this.emit<ISendReservation>(this.RELEASE_RESERVATION, slot);
+      }
 
   resetPaymentGate(): void {
-    this._initiatePaymentSource.next(false);
-  }
+        this._initiatePaymentSource.next(false);
+      }
 
   checkReservationUpdates(slot: ISendReservation) {
-    this.emit<ISendReservation>(this.CHECK_RESERVATION, slot);
-  }
+        this.emit<ISendReservation>(this.CHECK_RESERVATION, slot);
+      }
 
   onJoinProviderRoom(providerId: string) {
-    this.emit<string>(this.JOIN_PROVIDER_ROOM, providerId);
-  }
+        this.emit<string>(this.JOIN_PROVIDER_ROOM, providerId);
+      }
 
   onLeaveProviderRoom(providerId: string) {
-    this.emit<string>(this.LEAVE_PROVIDER_ROOM, providerId)
-  }
+        this.emit<string>(this.LEAVE_PROVIDER_ROOM, providerId)
+      }
 
   stopListeningReservationUpdates(): void {
-    this.removeListener(this.NEW_RESERVATION);
-    this.removeListener(this.IS_RESERVED);
-    this.removeListener(this.RESERVATION_ERROR);
-  }
-}
+        this.removeListener(this.NEW_RESERVATION);
+        this.removeListener(this.IS_RESERVED);
+        this.removeListener(this.RESERVATION_ERROR);
+      }
+    }

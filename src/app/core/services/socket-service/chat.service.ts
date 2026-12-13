@@ -62,13 +62,15 @@ export class ChatSocketService extends BaseSocketService {
         this._refreshInProgress = true;
 
         try {
-            await retryTransientSocketRefresh(() => lastValueFrom(this._refreshAccessToken()));
+            const res = await retryTransientSocketRefresh(() => lastValueFrom(this._refreshAccessToken()));
+            this.setAuthToken(res?.token);
             console.log('[ChatSocket] Token refreshed successfully. Reconnecting socket...');
             this.socket?.connect();
         } catch (error) {
             console.error('[ChatSocket] Token refresh failed:', error);
             this.socket?.disconnect();
             if (isUnauthorizedSocketRefreshError(error)) {
+                this.setAuthToken(null);
                 this._store.dispatch(authActions.logout({
                     fromInterceptor: true,
                     message: error.message,
@@ -110,46 +112,46 @@ export class ChatSocketService extends BaseSocketService {
         this.emit('presence:check', { receiverId, receiverType });
     }
 
-    private _refreshAccessToken(): Observable<void> {
-        return this._http.post<void>(`${this._chatApi}/new_access_token`, {}, {
-            withCredentials: true,
-            context: new HttpContext().set(SKIP_AUTH_ERROR_HANDLING, true),
-        });
-    }
+            private _refreshAccessToken(): Observable<{ success: boolean; token?: string }> {
+                return this._http.post<{ success: boolean; token?: string }>(`${this._chatApi}/new_access_token`, {}, {
+                    withCredentials: true,
+                    context: new HttpContext().set(SKIP_AUTH_ERROR_HANDLING, true),
+                });
+            }
 
     // ------------------------------------------------------------------------------------------------------------------------------
     // **************************************************[API For Chats]************************************************************
     // ------------------------------------------------------------------------------------------------------------------------------
 
     fetchAllChats(): Observable<IResponse<IChat[]>> {
-        return this._http.get<IResponse<IChat[]>>(`${this._chatApi}/all`);
-    }
+                return this._http.get<IResponse<IChat[]>>(`${this._chatApi}/all`);
+            }
 
     fetchChat(participant: IParticipant): Observable<IResponse<IChat>> {
-        const params = new HttpParams()
-            .set('id', participant.id)
-            .set('type', participant.type);
+                const params = new HttpParams()
+                    .set('id', participant.id)
+                    .set('type', participant.type);
 
-        return this._http.get<IResponse<IChat>>(`${this._chatApi}/one`, { params });
-    }
+                return this._http.get<IResponse<IChat>>(`${this._chatApi}/one`, { params });
+            }
 
     // ------------------------------------------------------------------------------------------------------------------------------
     // **************************************************[API For Messages]*******************************************************
     // ------------------------------------------------------------------------------------------------------------------------------
 
     fetchAllMessages(chatId: string, receiverId: string, beforeMessageId?: string, limit?: number): Observable<IResponse<IMessagePage>> {
-        let params = new HttpParams()
-            .set('chatId', chatId)
-            .set('receiverId', receiverId);
+                let params = new HttpParams()
+                    .set('chatId', chatId)
+                    .set('receiverId', receiverId);
 
-        if (beforeMessageId) {
-            params = params.set('beforeMessageId', beforeMessageId);
+                if (beforeMessageId) {
+                    params = params.set('beforeMessageId', beforeMessageId);
+                }
+
+                if (limit) {
+                    params = params.set('limit', limit);
+                }
+
+                return this._http.get<IResponse<IMessagePage>>(`${this._messageApi}`, { params });
+            }
         }
-
-        if (limit) {
-            params = params.set('limit', limit);
-        }
-
-        return this._http.get<IResponse<IMessagePage>>(`${this._messageApi}`, { params });
-    }
-}
