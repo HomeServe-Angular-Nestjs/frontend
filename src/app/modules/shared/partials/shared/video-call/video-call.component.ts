@@ -8,7 +8,10 @@ import {
   ViewChild,
   inject,
   effect,
+  signal,
 } from "@angular/core";
+import { Store } from "@ngrx/store";
+import { selectAllChats, selectSelectedChat } from "../../../../../store/chat/chat.selector";
 import { CommonModule } from "@angular/common";
 import {
   VideoCallSocketService,
@@ -30,6 +33,7 @@ const END_SCREEN_MS = 2000;
 export class VideoCallComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly _videoSocketService = inject(VideoCallSocketService);
   private readonly _videoCallService = inject(VideoCallService);
+  private readonly _store = inject(Store);
 
   @ViewChild("localVideo") localVideoRef!: ElementRef<HTMLVideoElement>;
   @ViewChild("remoteVideo") remoteVideoRef!: ElementRef<HTMLVideoElement>;
@@ -51,6 +55,8 @@ export class VideoCallComponent implements OnInit, AfterViewInit, OnDestroy {
   isVideoEnabled = true;
   role!: VideoRoleType;
   partnerId!: string;
+  readonly partnerName = signal<string>('Video Call');
+  readonly partnerAvatar = signal<string | null>(null);
 
   callStatus: 'connecting' | 'calling' | 'connected' | 'ended' = 'calling';
   callDuration = 0;
@@ -79,6 +85,23 @@ export class VideoCallComponent implements OnInit, AfterViewInit, OnDestroy {
       const r = this._videoSocketService.role();
       if (r) {
         this.role = r;
+      }
+    });
+
+    this._store.select(selectSelectedChat).subscribe((selected) => {
+      if (selected?.receiver?.name) {
+        this.partnerName.set(selected.receiver.name);
+        this.partnerAvatar.set(selected.receiver.avatar || null);
+      }
+    });
+
+    this._store.select(selectAllChats).subscribe((chats) => {
+      const pid = this._videoSocketService.partnerId;
+      if (!pid || !chats?.length) return;
+      const match = chats.find(c => c.receiver?.id === pid);
+      if (match?.receiver?.name) {
+        this.partnerName.set(match.receiver.name);
+        this.partnerAvatar.set(match.receiver.avatar || null);
       }
     });
   }

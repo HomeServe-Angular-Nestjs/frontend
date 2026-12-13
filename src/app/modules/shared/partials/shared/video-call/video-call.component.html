@@ -1,111 +1,127 @@
 <div
-  class="fixed z-[99999] bg-gradient-to-br from-gray-900 to-black overflow-hidden shadow-2xl transition-all duration-300 ease-in-out ring-1 ring-white/10"
+  class="fixed z-[99999] bg-gradient-to-br from-slate-900 to-black overflow-hidden shadow-2xl transition-all duration-300 ease-in-out ring-1 ring-white/10"
   [class.flex]="!isMinimized" [class.flex-col]="!isMinimized" [class.w-80]="isMinimized" [class.h-48]="isMinimized"
   [class.rounded-2xl]="isMinimized" [class.cursor-move]="isMinimized" [class.inset-0]="!isMinimized"
   [class.bottom-6]="isMinimized" [class.right-6]="isMinimized"
   [style.transform]="isMinimized ? transform : 'none'" (mousedown)="isMinimized && startDrag($event)">
 
   <!-- Shared remote video -->
-  <video #remoteVideo autoplay playsinline disablePictureInPicture 
+  <video #remoteVideo autoplay playsinline disablePictureInPicture
     class="absolute inset-0 w-full h-full object-cover pointer-events-none bg-black"></video>
 
   <!-- Gradient Overlay for readability -->
-  <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/80 pointer-events-none"
+  <div class="absolute inset-0 bg-gradient-to-b from-black/65 via-transparent to-black/80 pointer-events-none"
     [class.hidden]="isMinimized"></div>
 
   <!-- Autoplay Fallback -->
-  <div class="absolute inset-0 z-30 flex items-center justify-center bg-black/50" *ngIf="showRemotePlayButton">
-    <button (click)="playRemoteVideo()"
-      class="bg-blue-600 text-white px-6 py-3 rounded-full font-bold shadow-lg hover:scale-105 transition">
-      <i class="fa-solid fa-play mr-2"></i> Click to View Video & Enable Audio
+  <div class="absolute inset-0 z-30 flex items-center justify-center bg-black/50 p-4" *ngIf="showRemotePlayButton">
+    <button type="button" (click)="playRemoteVideo()"
+      class="bg-green-700 hover:bg-green-800 text-white px-5 py-3 rounded-full text-sm font-semibold shadow-lg transition">
+      <i class="fa-solid fa-play mr-2"></i> Tap to View Video &amp; Audio
     </button>
   </div>
 
   <!-- END SCREEN -->
-  <div class="absolute inset-0 z-40 flex flex-col items-center justify-center bg-black/80 text-white"
+  <div class="absolute inset-0 z-40 flex flex-col items-center justify-center bg-black/85 text-white px-6 text-center"
     *ngIf="callStatus === 'ended'">
-    <i class="fa-solid fa-phone-slash text-3xl text-red-400 mb-3"></i>
+    <div class="w-14 h-14 rounded-full bg-red-500/20 flex items-center justify-center mb-3">
+      <i class="fa-solid fa-phone-slash text-2xl text-red-400"></i>
+    </div>
     <p class="text-lg font-semibold">{{ endReasonLabel }}</p>
   </div>
 
-  <!-- Local preview -->
-  <div
-    class="absolute bottom-24 right-6 w-36 h-48 md:w-56 md:h-72 rounded-2xl overflow-hidden shadow-2xl border-2 border-white/20 z-10 transition-transform hover:scale-105"
-    [class.hidden]="isMinimized">
-    <video #localVideo autoplay playsinline muted disablePictureInPicture
-      class="w-full h-full object-cover pointer-events-none bg-gray-800"></video>
+  <!-- CENTER CALL FOCAL AREA (Ringing / Connecting) -->
+  <div *ngIf="!isMinimized && callStatus !== 'connected' && callStatus !== 'ended' && !showRemotePlayButton"
+    class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2.5 px-6 text-center pointer-events-none">
+    <div class="w-20 h-20 rounded-full overflow-hidden bg-white/10 border border-white/15 flex items-center justify-center shadow-2xl">
+      <img *ngIf="partnerAvatar()" [src]="partnerAvatar()" alt="Caller avatar"
+        class="w-full h-full object-cover" />
+      <i *ngIf="!partnerAvatar()" class="fa-solid fa-user text-2xl text-white/80"></i>
+    </div>
+    <h2 class="text-lg font-semibold text-white truncate max-w-xs">{{ partnerName() }}</h2>
+    <p class="text-xs font-medium flex items-center gap-1.5"
+      [ngClass]="callStatus === 'connecting' ? 'text-blue-300' : 'text-amber-300 animate-pulse'">
+      <span class="w-1.5 h-1.5 rounded-full"
+        [ngClass]="callStatus === 'connecting' ? 'bg-blue-400' : 'bg-amber-300'"></span>
+      {{ callStatus === 'connecting' ? 'Connecting...' : 'Ringing...' }}
+    </p>
   </div>
 
   <!-- FULLSCREEN HEADER -->
-  <div class="absolute top-0 left-0 w-full flex justify-between items-start p-6 z-20 text-white"
+  <div class="relative z-20 px-4 pt-4 flex items-center justify-between gap-3 text-white"
     [class.hidden]="isMinimized">
-    <div class="flex items-center gap-4 bg-black/30 backdrop-blur-md px-4 py-2 rounded-full border border-white/10">
-      <div
-        class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold shadow-lg">
-        <i class="fa-solid fa-user"></i>
+    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+      <div class="w-10 h-10 rounded-full overflow-hidden bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+        <img *ngIf="partnerAvatar()" [src]="partnerAvatar()" alt="Caller avatar"
+          class="w-full h-full object-cover" />
+        <i *ngIf="!partnerAvatar()" class="fa-solid fa-user text-sm text-white/85"></i>
       </div>
-      <div>
-        <h3 class="font-semibold text-sm leading-tight">
-          @if (callStatus === 'connecting') {
-            Connecting...
-          } @else if (callStatus === 'calling') {
-            Calling...
-          } @else if (callStatus === 'connected') {
-            @if (peerReconnecting) {
-              Reconnecting...
-            } @else {
-              Connected
-            }
-          } @else {
-            Ended
-          }
+
+      <div class="min-w-0 flex-1">
+        <h3 class="text-sm font-semibold text-white truncate leading-tight">
+          {{ partnerName() }}
         </h3>
-        <span class="text-xs flex items-center gap-1"
-          [ngClass]="callStatus === 'connecting' ? 'text-blue-400' : callStatus === 'calling' ? 'text-yellow-400' : 'text-green-400'">
+        <p class="text-xs flex items-center gap-1.5 mt-0.5 tabular-nums leading-tight"
+          [ngClass]="callStatus === 'connecting' ? 'text-blue-300' : callStatus === 'calling' ? 'text-amber-300' : callStatus === 'connected' ? 'text-emerald-400' : 'text-slate-300'">
           @if (callStatus === 'connecting') {
-            <span class="w-3 h-3 rounded-full border-2 border-blue-400 border-t-transparent animate-spin"></span>
-            Acquiring media...
+            <span class="w-2.5 h-2.5 rounded-full border-2 border-blue-300 border-t-transparent animate-spin shrink-0"></span>
+            <span>Connecting...</span>
           } @else if (callStatus === 'calling') {
-            <span class="w-1.5 h-1.5 rounded-full bg-yellow-400 animate-pulse"></span>
-            Ringing
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse shrink-0"></span>
+            <span>Calling...</span>
           } @else if (callStatus === 'ended') {
-            Call ended
+            <span>Call ended</span>
           } @else {
-            <span class="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></span>
-            {{ formattedDuration }}
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+            <span>{{ peerReconnecting ? 'Reconnecting...' : 'Connected • ' + formattedDuration }}</span>
           }
-        </span>
+        </p>
       </div>
     </div>
 
-    <button (click)="toggleMinimize()"
-      class="w-10 h-10 rounded-full bg-black/30 backdrop-blur-md border border-white/10 flex items-center justify-center hover:bg-white/10 transition text-white/80 hover:text-white">
-      <i class="fa-solid fa-compress"></i>
+    <button type="button" (click)="toggleMinimize()" aria-label="Minimize call"
+      class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center text-white shrink-0 transition-colors">
+      <i class="fa-solid fa-compress text-sm"></i>
     </button>
   </div>
 
-  <!-- FULLSCREEN CONTROL BAR -->
+  <!-- LOCAL SELF-PREVIEW (PiP) -->
   <div
-    class="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-4 px-6 py-3 bg-black/40 backdrop-blur-xl rounded-full border border-white/10 z-20 shadow-2xl"
+    class="fixed bottom-24 right-4 z-20 w-24 h-32 sm:w-28 sm:h-40 rounded-2xl overflow-hidden border border-white/15 bg-slate-800/90 shadow-2xl"
+    [class.hidden]="isMinimized || callStatus !== 'connected'">
+    <video #localVideo autoplay playsinline muted disablePictureInPicture
+      [class.hidden]="!isVideoEnabled"
+      class="w-full h-full object-cover pointer-events-none"></video>
+    <div *ngIf="!isVideoEnabled"
+      class="w-full h-full flex items-center justify-center text-white/60">
+      <i class="fas fa-video-slash text-lg" aria-hidden="true"></i>
+    </div>
+  </div>
+
+  <!-- BOTTOM CONTROL DOCK -->
+  <div
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 px-4 py-2.5 rounded-full bg-neutral-900/90 border border-white/10 shadow-2xl backdrop-blur-md"
     [class.hidden]="isMinimized">
 
-    <button (click)="toggleAudioEnabling()"
-      class="w-14 h-14 rounded-full flex items-center justify-center transition-all duration-200"
-      [ngClass]="isAudioEnabled ? 'bg-white/10 hover:bg-white/20 text-white' : 'bg-red-500/90 hover:bg-red-600 text-white shadow-red-500/30 shadow-lg'">
-      <i class="fas text-xl" [ngClass]="isAudioEnabled ? 'fa-microphone' : 'fa-microphone-slash'"></i>
+    <button type="button" (click)="toggleAudioEnabling()"
+      [attr.aria-label]="isAudioEnabled ? 'Mute microphone' : 'Unmute microphone'"
+      class="w-12 h-12 rounded-full flex items-center justify-center shrink-0 transition-colors"
+      [ngClass]="isAudioEnabled ? 'bg-white/10 hover:bg-white/20 text-white' : 'bg-white text-neutral-900'">
+      <i class="fas text-base" [ngClass]="isAudioEnabled ? 'fa-microphone' : 'fa-microphone-slash'"></i>
     </button>
 
-    <button (click)="toggleVideoEnabling()"
-      class="w-14 h-14 rounded-full flex items-center justify-center transition-all duration-200"
-      [ngClass]="isVideoEnabled ? 'bg-white/10 hover:bg-white/20 text-white' : 'bg-red-500/90 hover:bg-red-600 text-white shadow-red-500/30 shadow-lg'">
-      <i class="fas text-xl" [ngClass]="isVideoEnabled ? 'fa-video' : 'fa-video-slash'"></i>
+    <button type="button" (click)="toggleVideoEnabling()"
+      [attr.aria-label]="isVideoEnabled ? 'Turn off camera' : 'Turn on camera'"
+      class="w-12 h-12 rounded-full flex items-center justify-center shrink-0 transition-colors"
+      [ngClass]="isVideoEnabled ? 'bg-white/10 hover:bg-white/20 text-white' : 'bg-white text-neutral-900'">
+      <i class="fas text-base" [ngClass]="isVideoEnabled ? 'fa-video' : 'fa-video-slash'"></i>
     </button>
 
-    <div class="w-px h-8 bg-white/20 mx-2"></div>
+    <div class="h-6 w-px bg-white/15 shrink-0"></div>
 
-    <button (click)="endCall()"
-      class="w-16 h-16 rounded-full bg-red-600 hover:bg-red-700 flex items-center justify-center shadow-lg shadow-red-600/30 transition-transform hover:scale-105 active:scale-95">
-      <i class="fas fa-phone-slash text-white text-2xl"></i>
+    <button type="button" (click)="endCall()" aria-label="End call"
+      class="w-12 h-12 rounded-full bg-red-600 hover:bg-red-700 active:bg-red-800 text-white flex items-center justify-center shadow-lg shrink-0 transition-colors">
+      <i class="fas fa-phone-slash text-base"></i>
     </button>
   </div>
 
@@ -115,20 +131,20 @@
     [class.hidden]="!isMinimized">
 
     <div class="flex items-center gap-3">
-      <button (click)="toggleAudioEnabling()" class="text-white/80 hover:text-white transition">
+      <button type="button" (click)="toggleAudioEnabling()" class="text-white/80 hover:text-white transition">
         <i class="fas text-sm" [ngClass]="isAudioEnabled ? 'fa-microphone' : 'fa-microphone-slash text-red-400'"></i>
       </button>
-      <button (click)="toggleVideoEnabling()" class="text-white/80 hover:text-white transition">
+      <button type="button" (click)="toggleVideoEnabling()" class="text-white/80 hover:text-white transition">
         <i class="fas text-sm" [ngClass]="isVideoEnabled ? 'fa-video' : 'fa-video-slash text-red-400'"></i>
       </button>
     </div>
 
     <div class="flex items-center gap-3">
-      <button (click)="endCall()"
+      <button type="button" (click)="endCall()"
         class="w-8 h-8 rounded-full bg-red-600 flex items-center justify-center hover:bg-red-700 transition">
         <i class="fas fa-phone-slash text-white text-xs"></i>
       </button>
-      <button (click)="toggleMinimize()" class="text-white/80 hover:text-white transition">
+      <button type="button" (click)="toggleMinimize()" class="text-white/80 hover:text-white transition">
         <i class="fa-solid fa-expand"></i>
       </button>
     </div>
