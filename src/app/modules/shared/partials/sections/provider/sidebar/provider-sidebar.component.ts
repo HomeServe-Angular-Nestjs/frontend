@@ -42,13 +42,13 @@ export class ProviderSidebarComponent implements OnInit {
   }
   
   updateSidebarMode() {
-    // if (this.innerWidth < 768) {
-    //   // MOBILE → Hidden drawer
-    //   this.sidebarMode = 'hidden';
-    //   this.isMobileOpen = false;
-    //   this.collapsedChange.emit('hidden');
-    //   return;
-    // }
+    if (this.innerWidth < 768) {
+      // MOBILE → Hidden drawer
+      this.sidebarMode = 'hidden';
+      this.isMobileOpen = false;
+      this.collapsedChange.emit('hidden');
+      return;
+    }
 
     if (this.innerWidth < 1280) {
       // TABLET → Collapsed (icon only)
@@ -62,6 +62,12 @@ export class ProviderSidebarComponent implements OnInit {
     this.sidebarMode = 'expanded';
     this.isMobileOpen = true;
     this.collapsedChange.emit('expanded');
+  }
+
+  toggleCollapse() {
+    if (this.sidebarMode === 'hidden') return;
+    this.sidebarMode = this.sidebarMode === 'expanded' ? 'collapsed' : 'expanded';
+    this.collapsedChange.emit(this.sidebarMode);
   }
 
   openMobile() {

@@ -157,11 +157,18 @@ export class ProviderHomepageComponent implements OnInit, OnDestroy {
     return [
       {
         label: 'Total Earnings',
-        value: (revenue.totalEarnings ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }),
+        value: this._fmtCurrency(revenue.totalEarnings ?? 0),
         unit: '₹',
         icon: 'fa-solid fa-indian-rupee-sign',
         tone: 'positive',
-        description: walletBalance != null && !this.isNewProvider ? `Wallet balance ₹${walletBalance.toLocaleString('en-IN')}` : undefined,
+        description: walletBalance != null && !this.isNewProvider ? `Wallet ₹${this._fmtCurrency(walletBalance)}` : undefined,
+      },
+      {
+        label: 'Avg Booking Value',
+        value: this._fmtCurrency(bookings.averageBookingValue ?? 0),
+        unit: '₹',
+        icon: 'fa-solid fa-receipt',
+        tone: 'neutral',
       },
       {
         label: 'Pending',
@@ -175,14 +182,14 @@ export class ProviderHomepageComponent implements OnInit, OnDestroy {
         icon: 'fa-solid fa-calendar-check',
         tone: 'info',
       },
-      {
-        label: 'Avg Booking Value',
-        value: (bookings.averageBookingValue ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 0 }),
-        unit: '₹',
-        icon: 'fa-solid fa-receipt',
-        tone: 'neutral',
-      },
     ];
+  }
+
+  private _fmtCurrency(amount: number): string {
+    return amount.toLocaleString('en-IN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
   }
 
   private _fmtTime(value: string): string {

@@ -1,4 +1,4 @@
-<main class="space-y-6 px-2 py-4">
+<main class="space-y-4 sm:space-y-6">
 
   <!-- Loading -->
   <app-dashboard-skeleton *ngIf="loading"></app-dashboard-skeleton>
@@ -68,7 +68,7 @@
     </section>
 
     <!-- Today's Activity / Next Booking + Availability -->
-    <section class="grid grid-cols-1 gap-6 lg:grid-cols-3" aria-label="Today's activity">
+    <section class="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3" aria-label="Today's activity">
       <div class="lg:col-span-2">
         <app-next-booking-card [nextBooking]="data!.nextBooking" [nextAvailableSlot]="data!.nextAvailableSlot">
         </app-next-booking-card>
@@ -84,7 +84,7 @@
     </section>
 
     <!-- Performance + Attention -->
-    <section class="grid grid-cols-1 gap-6 lg:grid-cols-2" aria-label="Performance and attention">
+    <section class="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2" aria-label="Performance and attention">
       <app-dashboard-performance-card [avgRating]="data!.avgRating" [completionRate]="data!.completionRate">
       </app-dashboard-performance-card>
       <app-dashboard-attention-card [pendingCount]="data!.revenue.pendingCount"

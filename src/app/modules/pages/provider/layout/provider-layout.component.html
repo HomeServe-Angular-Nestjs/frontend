@@ -1,22 +1,25 @@
-<div class="flex h-screen font-sans bg-white">
+<div class="flex h-screen font-sans bg-slate-50/40">
 
-  <!-- Sidebar -->
-  <app-provider-sidebar (collapsedChange)="onSidebarToggle($event)">
+  <!-- Sidebar / Mobile Slide-Over Drawer -->
+  <app-provider-sidebar #sidebar (collapsedChange)="onSidebarToggle($event)">
   </app-provider-sidebar>
 
   <!-- Main Content -->
-  <section class="flex flex-col flex-1 overflow-hidden transition-all duration-300" [ngClass]="{
-      'ml-64': sidebarState === 'expanded',
-      'ml-20': sidebarState === 'collapsed',
+  <section class="flex flex-col flex-1 min-w-0 overflow-hidden transition-all duration-300" [ngClass]="{
+      'md:ml-64': sidebarState === 'expanded',
+      'md:ml-20': sidebarState === 'collapsed'
     }">
 
-    <div class="sticky top-0 bg-white z-20 border-b">
-      <app-provider-header></app-provider-header>
+    <div class="sticky top-0 bg-white z-20 border-b border-slate-200">
+      <app-provider-header (menuClick)="sidebar.openMobile()"></app-provider-header>
     </div>
 
-    <div class="flex-1 overflow-auto p-4">
+    <div class="flex-1 overflow-y-auto px-4 py-4 pb-24 md:px-6 md:py-5 md:pb-6">
       <router-outlet></router-outlet>
     </div>
 
   </section>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <app-provider-mobile-bottom-nav></app-provider-mobile-bottom-nav>
 </div>

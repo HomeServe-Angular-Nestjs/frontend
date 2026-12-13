@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, EventEmitter, inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -24,6 +24,8 @@ export class ProviderHeaderComponent implements OnInit, OnDestroy {
   private readonly _router = inject(Router);
   private _destroy$ = new Subject<void>();
 
+  @Output() menuClick = new EventEmitter<void>();
+
   readonly providerHeader$ = this._sharedService.providerHeader$
     .pipe(takeUntil(this._destroy$));
 
@@ -31,6 +33,7 @@ export class ProviderHeaderComponent implements OnInit, OnDestroy {
 
   readonly searchControl = new FormControl('');
   searchOpen = false;
+  mobileSearchOpen = false;
   selectedIndex = 0;
 
   private readonly _searchItems: ISearchItem[] = [
@@ -101,8 +104,23 @@ export class ProviderHeaderComponent implements OnInit, OnDestroy {
     this.selectedIndex = index;
   }
 
+  onMenuClick(): void {
+    this.menuClick.emit();
+  }
+
+  toggleMobileSearch(): void {
+    this.mobileSearchOpen = !this.mobileSearchOpen;
+    if (this.mobileSearchOpen) {
+      this.searchOpen = true;
+      this.selectedIndex = 0;
+    } else {
+      this.closeSearch();
+    }
+  }
+
   closeSearch(): void {
     this.searchOpen = false;
+    this.mobileSearchOpen = false;
     this.searchControl.setValue('');
     this.selectedIndex = 0;
   }
