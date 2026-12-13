@@ -1,126 +1,111 @@
-<div class="min-h-screen bg-transparent p-4 md:p-8">
+<div class="pt-4 pb-24 md:pb-6">
     <ng-container *ngIf="provider$ | async as provider">
-        <div class="max-w-6xl mx-auto space-y-6">
+        <div class="max-w-6xl mx-auto space-y-4 sm:space-y-6">
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
 
                 <!-- Left Column: Core Identity & Geographical Info -->
-                <div class="lg:col-span-2 space-y-6">
-                    <!-- Profile Header Card -->
-                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                        <!-- Header Background -->
-                        <div class="h-32 bg-gradient-to-r from-green-600 to-green-500 relative">
-                            <button (click)="edit()"
-                                class="absolute top-4 right-4 bg-white/20 hover:bg-white/30 text-white p-2.5 rounded-xl backdrop-blur-md transition-all border border-white/10 flex items-center gap-2 px-4 text-sm font-semibold">
-                                <i class="fas fa-edit"></i>
+                <div class="lg:col-span-2 space-y-4 sm:space-y-6">
+                    <!-- Profile Identity Card -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                        <!-- Header Banner -->
+                        <div class="h-16 sm:h-24 bg-gradient-to-r from-green-700 to-green-600 relative">
+                            <button type="button" (click)="edit()"
+                                class="absolute top-3 right-3 h-8 px-3 bg-white/20 hover:bg-white/30 text-white rounded-xl backdrop-blur-md transition-all border border-white/15 flex items-center gap-1.5 text-xs font-semibold">
+                                <i class="fas fa-edit text-[11px]"></i>
                                 <span>Edit Profile</span>
                             </button>
                         </div>
 
-                        <div class="px-8 pb-8 flex flex-col md:flex-row gap-6 items-end -mt-12 relative">
+                        <div class="px-4 sm:px-6 pb-4 flex flex-col sm:flex-row gap-3 sm:gap-5 sm:items-end -mt-10 sm:-mt-12 relative">
                             <!-- Avatar -->
-                            <div class="w-32 h-32 rounded-2xl overflow-hidden ring-8 ring-white shadow-xl bg-gray-100">
-                                <img [src]="provider.avatar" alt="Profile photo" class="w-full h-full object-cover"
+                            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden ring-4 ring-white shadow-md bg-slate-100 shrink-0">
+                                <img [src]="provider.avatar" alt="Profile photo"
+                                    class="w-full h-full object-cover object-top"
                                     onerror="this.src='assets/images/profile_placeholder.jpg'" />
                             </div>
 
                             <!-- Name & Profession -->
-                            <div class="flex-grow pt-4 md:pt-0">
-                                <h1 class="text-3xl font-extrabold text-gray-900 mb-1">
+                            <div class="min-w-0 flex-1">
+                                <h1 class="text-lg sm:text-2xl font-bold text-slate-900 leading-tight truncate">
                                     {{provider.fullname || provider.username}}
                                 </h1>
-                                <div class="flex flex-wrap items-center gap-4 text-gray-500 font-medium">
-                                    <span class="flex items-center gap-2">
-                                        <i class="fas fa-briefcase text-green-600"></i>
-                                        {{(provider.profession || 'N/A') | titlecase}}
+                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm font-medium text-slate-600 mt-1">
+                                    <span class="flex items-center gap-1.5">
+                                        <i class="fas fa-briefcase text-green-700"></i>
+                                        <span>{{(provider.profession || 'N/A') | titlecase}}</span>
                                     </span>
-                                    <span class="flex items-center gap-2">
-                                        <i class="fas fa-star text-yellow-400"></i>
-                                        <span class="text-gray-900 font-bold">4.8</span>
-                                        <span class="text-gray-400 font-normal">(120 Reviews)</span>
+                                    <span class="flex items-center gap-1.5 tabular-nums">
+                                        <i class="fas fa-star text-amber-400"></i>
+                                        <span class="text-slate-900 font-bold">4.8</span>
+                                        <span class="text-slate-400 font-normal">(120 Reviews)</span>
                                     </span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Main Stats Bar -->
-                        <div
-                            class="px-8 py-5 bg-gray-50/50 border-t border-gray-100 flex flex-wrap gap-10 items-center text-sm">
-                            <div class="flex flex-col gap-1">
-                                <span class="text-gray-400 text-xs font-bold uppercase tracking-wider">Member
-                                    Since</span>
-                                <span class="text-gray-900 font-bold">{{provider.createdAt | date:'MMM YYYY'}}</span>
+                        <!-- 3-Column Key Stats Row -->
+                        <div class="grid grid-cols-3 gap-2 px-4 sm:px-6 py-3 bg-slate-50/70 border-t border-slate-100 text-center">
+                            <div class="flex flex-col gap-0.5 min-w-0">
+                                <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Member Since</span>
+                                <span class="text-xs sm:text-sm font-bold text-slate-900 tabular-nums truncate">
+                                    {{provider.createdAt | date:'MMM y'}}
+                                </span>
                             </div>
-                            <div class="h-8 w-px bg-gray-200 hidden md:block"></div>
-                            <div class="flex flex-col gap-1">
-                                <span class="text-gray-400 text-xs font-bold uppercase tracking-wider">Experience</span>
-                                <span class="text-gray-900 font-bold">{{provider.experience || '0'}}+ Years</span>
+                            <div class="flex flex-col gap-0.5 min-w-0 border-x border-slate-200/70 px-1">
+                                <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Experience</span>
+                                <span class="text-xs sm:text-sm font-bold text-slate-900 tabular-nums truncate">
+                                    {{provider.experience || '0'}}+ Years
+                                </span>
                             </div>
-                            <div class="h-8 w-px bg-gray-200 hidden md:block"></div>
-                            <div class="flex flex-col gap-1">
-                                <span class="text-gray-400 text-xs font-bold uppercase tracking-wider">Success
-                                    Rate</span>
-                                <span class="text-green-600 font-bold">98% High</span>
+                            <div class="flex flex-col gap-0.5 min-w-0">
+                                <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Success Rate</span>
+                                <span class="text-xs sm:text-sm font-bold text-green-700 tabular-nums truncate">98% High</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Coverage Area Card (Moved to Left Column for balance) -->
-                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-                        <div class="flex items-center justify-between mb-6">
-                            <h3 class="text-lg font-bold text-gray-900 flex items-center gap-2">
-                                <i class="fas fa-map-location-dot text-green-600"></i>
-                                Service Coverage
+                    <!-- Service Coverage Card -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6">
+                        <div class="flex items-center justify-between gap-2 mb-3.5">
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2 min-w-0">
+                                <i class="fas fa-map-location-dot text-green-700 shrink-0"></i>
+                                <span class="truncate">Service Coverage</span>
                             </h3>
                             <span
-                                class="text-xs font-bold text-green-600 bg-green-50 px-3 py-1 rounded-full border border-green-100 uppercase tracking-tighter">
+                                class="whitespace-nowrap shrink-0 text-[10px] font-bold text-green-700 bg-green-50 px-2.5 py-0.5 rounded-full border border-green-100 uppercase tracking-wider">
                                 Active Area
                             </span>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-                            <div class="space-y-4">
-                                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100 flex items-start gap-3">
-                                    <div class="p-2 bg-white rounded-lg shadow-sm">
-                                        <i class="fas fa-home text-green-600 text-lg"></i>
-                                    </div>
-                                    <div>
-                                        <p class="text-xs text-gray-400 font-bold uppercase tracking-wider mb-1">Base
-                                            Address</p>
-                                        <p class="text-sm text-gray-700 font-medium leading-relaxed">
-                                            {{provider.address || 'Address not listed'}}
-                                        </p>
-                                    </div>
+                        <div class="space-y-3">
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 flex items-start gap-2.5">
+                                <div class="w-8 h-8 bg-white rounded-lg border border-slate-200/70 flex items-center justify-center shrink-0">
+                                    <i class="fas fa-home text-green-700 text-xs"></i>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-0.5">Base Address</p>
+                                    <p class="text-xs sm:text-sm text-slate-700 font-medium leading-snug break-words">
+                                        {{provider.address || 'Address not listed'}}
+                                    </p>
                                 </div>
                             </div>
 
-                            <div
-                                class="bg-green-600 rounded-2xl p-6 text-white shadow-lg shadow-green-100 relative overflow-hidden group">
-                                <i
-                                    class="fas fa-route absolute -bottom-4 -right-4 text-white/10 text-8xl rotate-12 transition-transform group-hover:scale-110"></i>
-                                <div class="relative z-10">
-                                    <div class="flex items-center justify-between mb-4">
-                                        <span class="text-white/80 font-bold text-xs uppercase tracking-widest">Service
-                                            Radius</span>
-                                        <ng-container *ngIf="provider.serviceRadius; else noLimit">
-                                            <span class="text-2xl font-black">{{provider.serviceRadius}}<span
-                                                    class="text-sm font-bold ml-1">KM</span></span>
-                                        </ng-container>
-                                        <ng-template #noLimit>
-                                            <span class="text-xl font-black">No limit</span>
-                                        </ng-template>
-                                    </div>
-                                    <ng-container *ngIf="provider.serviceRadius">
-                                        <div class="w-full bg-white/20 rounded-full h-2 shadow-inner overflow-hidden mb-2">
-                                            <div class="bg-white h-full rounded-full transition-all duration-1000"
-                                                [style.width.%]="((provider.serviceRadius || 0) / 100) * 100"></div>
-                                        </div>
-                                        <p class="text-[10px] text-white/60 font-medium italic">Supports travel within this
-                                            distance from base location</p>
+                            <div class="bg-green-700 rounded-xl p-3 sm:p-4 text-white flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <span class="text-white/80 font-bold text-[10px] uppercase tracking-wider block">Service Radius</span>
+                                    <p class="text-xs text-white/80 mt-0.5">
+                                        {{ provider.serviceRadius ? 'Travel distance from base location' : 'Serves anywhere in search area' }}
+                                    </p>
+                                </div>
+                                <div class="shrink-0 text-right tabular-nums">
+                                    <ng-container *ngIf="provider.serviceRadius; else noLimit">
+                                        <span class="text-lg sm:text-xl font-extrabold">{{provider.serviceRadius}}</span>
+                                        <span class="text-xs font-bold ml-0.5">KM</span>
                                     </ng-container>
-                                    <p *ngIf="!provider.serviceRadius"
-                                        class="text-[10px] text-white/60 font-medium italic">Serves customers anywhere within the
-                                        search area</p>
+                                    <ng-template #noLimit>
+                                        <span class="text-base sm:text-lg font-extrabold whitespace-nowrap">No limit</span>
+                                    </ng-template>
                                 </div>
                             </div>
                         </div>
@@ -128,88 +113,84 @@
                 </div>
 
                 <!-- Right Column: Operational Schedule -->
-                <div class="space-y-6">
-                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                        <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-white">
-                            <h3 class="text-base font-bold text-gray-900">Working Hours</h3>
-                            <i class="fas fa-calendar-check text-green-600"></i>
+                <div class="space-y-4 sm:space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                        <div class="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-slate-100 flex items-center justify-between">
+                            <h3 class="text-base font-bold text-slate-900">Working Hours</h3>
+                            <i class="fas fa-calendar-check text-green-700"></i>
                         </div>
 
-                        <div class="p-6 space-y-6">
-                            <div class="flex items-center gap-4 group">
-                                <div
-                                    class="w-12 h-12 bg-gray-50 text-gray-400 rounded-xl flex items-center justify-center transition-colors group-hover:bg-green-50 group-hover:text-green-600">
-                                    <i class="fas fa-calendar-days text-xl"></i>
+                        <div class="p-4 sm:p-5 space-y-3.5">
+                            <div class="flex flex-col gap-2.5 sm:grid sm:grid-cols-2 lg:grid-cols-1 sm:gap-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-8 h-8 bg-slate-100 text-slate-500 rounded-lg flex items-center justify-center shrink-0">
+                                        <i class="fas fa-calendar-days text-xs"></i>
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Active Days</p>
+                                        <p class="text-xs sm:text-sm font-semibold text-slate-900 tabular-nums whitespace-nowrap"
+                                            *ngIf="provider.availability; else notSetDays">
+                                            {{provider.availability.day.from}} – {{provider.availability.day.to}}
+                                        </p>
+                                        <ng-template #notSetDays>
+                                            <p class="text-xs text-slate-400 italic">Not set</p>
+                                        </ng-template>
+                                    </div>
                                 </div>
-                                <div class="flex-grow">
-                                    <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-0.5">
-                                        Active Days</p>
-                                    <p class="text-sm font-bold text-gray-900"
-                                        *ngIf="provider.availability; else notSetDays">
-                                        {{provider.availability.day.from}} - {{provider.availability.day.to}}
-                                    </p>
-                                    <ng-template #notSetDays>
-                                        <p class="text-sm text-gray-300 italic font-medium">Not configured</p>
-                                    </ng-template>
-                                </div>
-                            </div>
 
-                            <div class="flex items-center gap-4 group">
-                                <div
-                                    class="w-12 h-12 bg-gray-50 text-gray-400 rounded-xl flex items-center justify-center transition-colors group-hover:bg-green-50 group-hover:text-green-600">
-                                    <i class="fas fa-clock text-xl"></i>
-                                </div>
-                                <div class="flex-grow">
-                                    <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-0.5">Time
-                                        Slots</p>
-                                    <p class="text-sm font-bold text-gray-900"
-                                        *ngIf="provider.availability; else notSetTime">
-                                        {{provider.availability.time.from}} - {{provider.availability.time.to}}
-                                    </p>
-                                    <ng-template #notSetTime>
-                                        <p class="text-sm text-gray-300 italic font-medium">Not configured</p>
-                                    </ng-template>
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-8 h-8 bg-slate-100 text-slate-500 rounded-lg flex items-center justify-center shrink-0">
+                                        <i class="fas fa-clock text-xs"></i>
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Time Slots</p>
+                                        <p class="text-xs sm:text-sm font-semibold text-slate-900 tabular-nums whitespace-nowrap"
+                                            *ngIf="provider.availability; else notSetTime">
+                                            {{provider.availability.time.from}} – {{provider.availability.time.to}}
+                                        </p>
+                                        <ng-template #notSetTime>
+                                            <p class="text-xs text-slate-400 italic">Not set</p>
+                                        </ng-template>
+                                    </div>
                                 </div>
                             </div>
 
                             <!-- Live Status Indicator -->
-                            <div class="pt-4 border-t border-gray-50">
-                                <div class="flex items-center justify-between p-3 rounded-xl transition-all"
-                                    [class]="provider.availability ? 'bg-green-50/50' : 'bg-amber-50/50'">
-                                    <div class="flex items-center gap-3">
-                                        <span class="relative flex h-3 w-3">
-                                            <span
-                                                class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
-                                                [class]="provider.availability ? 'bg-green-400' : 'bg-amber-400'"></span>
-                                            <span class="relative inline-flex rounded-full h-3 w-3"
-                                                [class]="provider.availability ? 'bg-green-500' : 'bg-amber-500'"></span>
-                                        </span>
-                                        <span class="text-xs font-bold uppercase tracking-wide"
-                                            [class]="provider.availability ? 'text-green-700' : 'text-amber-700'">
-                                            {{provider.availability ? 'Online & Available' : 'Offline / Private'}}
-                                        </span>
-                                    </div>
-                                    <i class="fas fa-chevron-right text-[10px] text-gray-300"></i>
+                            <div class="h-10 px-3.5 rounded-xl border flex items-center justify-between gap-2 text-xs font-semibold"
+                                [ngClass]="provider.availability ? 'bg-green-50/90 border-green-200/70 text-green-700' : 'bg-amber-50/90 border-amber-200/70 text-amber-700'">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="relative flex h-2.5 w-2.5 shrink-0">
+                                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
+                                            [ngClass]="provider.availability ? 'bg-green-400' : 'bg-amber-400'"></span>
+                                        <span class="relative inline-flex rounded-full h-2.5 w-2.5"
+                                            [ngClass]="provider.availability ? 'bg-green-600' : 'bg-amber-500'"></span>
+                                    </span>
+                                    <span class="uppercase tracking-wide whitespace-nowrap">
+                                        {{provider.availability ? 'Online & Available' : 'Offline / Private'}}
+                                    </span>
                                 </div>
+                                <i class="fas fa-chevron-right text-[10px] opacity-60"></i>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Quick Tips/Support (Optional filler for Right Column) -->
-                    <div class="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-6 text-white shadow-xl">
-                        <div class="flex items-center gap-3 mb-4">
-                            <div class="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center">
-                                <i class="fas fa-lightbulb text-yellow-400"></i>
+                    <!-- Pro Tip Card -->
+                    <div class="bg-slate-900 rounded-2xl p-3.5 sm:p-5 text-white shadow-sm">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center shrink-0">
+                                    <i class="fas fa-lightbulb text-amber-400 text-sm"></i>
+                                </div>
+                                <h4 class="font-bold text-sm">Pro Tip</h4>
                             </div>
-                            <h4 class="font-bold text-sm">Pro Tip</h4>
+                            <button type="button" (click)="edit()"
+                                class="h-9 px-3.5 bg-white/15 hover:bg-white/25 text-white rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors">
+                                Update Now
+                            </button>
                         </div>
-                        <p class="text-xs text-white/70 leading-relaxed mb-4">
+                        <p class="text-xs text-white/75 leading-relaxed mt-2">
                             Keep your location and working hours updated to help customers find you more effectively.
                         </p>
-                        <button (click)="edit()"
-                            class="w-full py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg text-xs font-bold transition-all">
-                            Update Now
-                        </button>
                     </div>
                 </div>
             </div>

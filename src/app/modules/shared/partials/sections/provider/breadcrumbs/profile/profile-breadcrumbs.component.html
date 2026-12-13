@@ -1,20 +1,14 @@
-<div class="bg-gray-50 mt-2">
-    <div class="px-8 py-3">
-
-        <!-- Profile Section Navigation -->
-        <div class="flex items-center space-x-6">
-            <ng-container *ngFor="let item of crumbs">
-                <div class="relative px-3 py-2 text-sm font-medium">
-                    <a [routerLink]="item.route" (click)="changeStatus(item.name)" [ngClass]="{
-        'text-[#16A34A] border-b-2 border-[#16A34A]': item.active,
-        'text-gray-500 hover:text-gray-700 border-transparent hover:border-gray-300': !item.active
-      }" class="inline-flex items-center gap-1 border-b transition-colors duration-200">
-                        <i [class]="'fas ' + item.icon + ' mr-1'"></i>
-                        <p>{{ item.name }}</p>
-                    </a>
-                </div>
-            </ng-container>
-
-        </div>
-    </div>
+<div class="-mx-4 -mt-4 md:-mx-6 md:-mt-5 bg-white border-b border-slate-200">
+    <nav aria-label="Profile sections"
+        class="flex items-center gap-1 overflow-x-auto px-3 sm:px-6 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+        <a *ngFor="let item of crumbs" [routerLink]="item.route" (click)="changeStatus(item.name)"
+            [ngClass]="{
+                'text-green-700 border-green-700': item.active,
+                'text-slate-500 hover:text-slate-700 border-transparent hover:border-slate-300': !item.active
+            }"
+            class="whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 px-3 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors duration-200">
+            <i [class]="'fas ' + item.icon + ' text-xs'" aria-hidden="true"></i>
+            <span>{{ item.name }}</span>
+        </a>
+    </nav>
 </div>

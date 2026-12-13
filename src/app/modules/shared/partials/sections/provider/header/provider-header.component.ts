@@ -115,6 +115,7 @@ export class ProviderHeaderComponent implements OnInit, OnDestroy {
     if (title === 'Booking Management') return 'Bookings';
     if (title === 'Service Management') return 'Services';
     if (title === 'Availability Management') return 'Availability';
+    if (title === 'Profile Overview') return 'Profile';
     return title ?? '';
   }
 
