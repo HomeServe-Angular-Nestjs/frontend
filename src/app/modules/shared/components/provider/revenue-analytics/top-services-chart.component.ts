@@ -15,11 +15,12 @@ import { ANALYTICS_COLORS } from '../../analytics/analytics.tokens';
         <app-analytics-chart-card
             title="Top Services by Revenue"
             subtitle="Best performing services ranked by revenue"
-            [height]="'small'"
+            [height]="'medium'"
+            [scrollable]="true"
             [hasData]="chartData.length > 0"
             emptyTitle="No service data"
             emptyMessage="Top services will appear here once bookings are recorded.">
-            <div echarts [options]="chartOptions" class="h-full w-full"></div>
+            <div echarts [options]="chartOptions" [autoResize]="true" class="h-full w-full min-w-0"></div>
         </app-analytics-chart-card>
     `,
 })
@@ -39,6 +40,8 @@ export class RevenueTopServicesChartComponent {
         this.chartOptions = {
             tooltip: {
                 trigger: 'item',
+                confine: true,
+                textStyle: { fontSize: 12 },
                 formatter: (params: any) => {
                     const service = this.chartData[params.dataIndex];
                     return `
@@ -52,15 +55,17 @@ export class RevenueTopServicesChartComponent {
                 }
             },
             grid: {
-                left: '3%',
-                right: '10%',
-                bottom: '3%',
+                left: 8,
+                right: 56,
+                top: 10,
+                bottom: 10,
                 containLabel: true
             },
             xAxis: {
                 type: 'value',
                 axisLine: { lineStyle: { color: ANALYTICS_COLORS.axis } },
-                splitLine: { lineStyle: { color: ANALYTICS_COLORS.grid } }
+                splitLine: { lineStyle: { color: ANALYTICS_COLORS.grid } },
+                axisLabel: { color: ANALYTICS_COLORS.text, fontSize: 10, hideOverlap: true }
             },
             yAxis: {
                 type: 'category',
@@ -70,8 +75,9 @@ export class RevenueTopServicesChartComponent {
                 axisLabel: {
                     color: ANALYTICS_COLORS.text,
                     fontWeight: 500,
+                    fontSize: 11,
                     formatter: function (value) {
-                        const maxLength = 12;
+                        const maxLength = 16;
                         return value.length > maxLength ? value.substring(0, maxLength) + '…' : value;
                     }
                 }

@@ -14,11 +14,11 @@ import { ANALYTICS_COLORS } from '../../../analytics/analytics.tokens';
         <app-analytics-chart-card
             title="Response Time Distribution"
             subtitle="Monthly performance metrics"
-            [height]="'small'"
+            [height]="'medium'"
             [hasData]="responseTimeData.length > 0"
             emptyTitle="No response data"
             emptyMessage="Response time distribution will appear here once requests are recorded.">
-            <div echarts [options]="responseTimeOptions" class="h-full w-full"></div>
+            <div echarts [options]="responseTimeOptions" [autoResize]="true" class="h-full w-full min-w-0"></div>
         </app-analytics-chart-card>
     `,
 })
@@ -53,38 +53,45 @@ export class ProviderPerformanceResponseTimeChartComponent {
         this.responseTimeOptions = {
             tooltip: {
                 trigger: 'item',
+                confine: true,
                 formatter: '{b}: {c} responses ({d}%)',
                 backgroundColor: 'rgba(255,255,255,0.95)',
                 borderColor: '#e5e7eb',
-                borderWidth: 1
+                borderWidth: 1,
+                textStyle: { fontSize: 12 }
             },
             legend: {
-                orient: 'vertical',
-                right: 10,
-                top: 'center',
+                type: 'scroll',
+                orient: 'horizontal',
+                bottom: 0,
+                left: 'center',
+                itemGap: 10,
+                itemWidth: 10,
+                itemHeight: 10,
                 data: labels,
-                textStyle: { fontSize: 12, color: '#64748b' }
+                textStyle: { fontSize: 10, color: '#64748b' }
             },
             series: [{
                 name: 'Responses',
                 type: 'pie',
-                radius: ['45%', '75%'],
-                center: ['40%', '50%'],
-                avoidLabelOverlap: this.responseTimeData.length === 5,
-                itemStyle: { borderRadius: 8, borderColor: '#fff', borderWidth: 3 },
-                label: {
-                    show: true,
-                    position: 'outside',
-                    formatter: '{b}\n{d}%',
-                    fontSize: 11,
-                    color: '#475569',
-                    fontWeight: 'bold'
-                },
+                radius: ['42%', '68%'],
+                center: ['50%', '40%'],
+                avoidLabelOverlap: true,
+                itemStyle: { borderRadius: 8, borderColor: '#fff', borderWidth: 2 },
+                label: { show: false, position: 'center' },
+                labelLine: { show: false },
                 emphasis: {
                     itemStyle: {
-                        shadowBlur: 15,
+                        shadowBlur: 12,
                         shadowOffsetX: 0,
-                        shadowColor: 'rgba(0,0,0,0.3)'
+                        shadowColor: 'rgba(0,0,0,0.25)'
+                    },
+                    label: {
+                        show: true,
+                        formatter: '{b}\n{d}%',
+                        fontSize: 12,
+                        fontWeight: 'bold',
+                        color: '#1e293b'
                     }
                 },
                 data: chartData

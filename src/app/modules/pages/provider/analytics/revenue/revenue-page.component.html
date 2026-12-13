@@ -28,7 +28,7 @@
                         title="What your revenue says"
                         subtitle="Automated takeaways derived from this month's earnings">
                     </app-analytics-section-header>
-                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 md:gap-4">
                         <app-analytics-insight-card
                             *ngFor="let insight of insights"
                             [text]="insight.text"
@@ -41,7 +41,7 @@
 
             <!-- Revenue Trends -->
             <section role="region" aria-label="Revenue Trends">
-                <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-3 md:gap-6">
                     <app-revenue-trend-chart [data]="bundle.trends.trend"></app-revenue-trend-chart>
                     <app-revenue-composition-chart [data]="bundle.growth.composition"></app-revenue-composition-chart>
                 </div>
@@ -49,7 +49,7 @@
 
             <!-- Monthly Growth Forecast -->
             <section role="region" aria-label="Monthly Growth and Forecast">
-                <div class="grid grid-cols-1 gap-6">
+                <div class="grid grid-cols-1 gap-3 md:gap-6">
                     <app-revenue-earnings-forecast-chart [data]="bundle.growth.monthlyGrowth"></app-revenue-earnings-forecast-chart>
                 </div>
             </section>

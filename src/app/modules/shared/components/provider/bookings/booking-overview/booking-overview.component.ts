@@ -150,7 +150,7 @@ export class ProviderBookingOverviewComponent implements OnInit {
                                     };
                                 break;
                         }
-                        const sparkline = data.changes ? this._buildSparkline(updatedMeta.value) : undefined;
+                        const sparkline = data.changes && updatedValue > 0 ? this._buildSparkline(updatedMeta.value) : undefined;
                         return {
                             ...items,
                             value: updatedValue,

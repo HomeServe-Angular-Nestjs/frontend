@@ -14,12 +14,12 @@ import { ANALYTICS_COLORS } from '../../analytics/analytics.tokens';
     template: `
         <app-analytics-chart-card
             title="Top Performing Areas"
-            subtitle="Ranked by total revenue for quick decision-making"
-            [height]="'large'"
+            subtitle="This month's revenue by area"
+            [height]="'medium'"
             [hasData]="topAreaData.length > 0"
             emptyTitle="No area data"
             emptyMessage="Top performing areas will appear here once bookings are recorded.">
-            <div echarts [options]="chartOption" class="h-full w-full"></div>
+            <div echarts [options]="chartOption" [autoResize]="true" class="h-full w-full min-w-0"></div>
         </app-analytics-chart-card>
     `,
 })
@@ -37,30 +37,37 @@ export class TopAreasRevenueComponent {
 
     getChartOption(data: ITopAreaRevenue[]): EChartsOption {
         const locations = data.map(d => d.locationName);
-        const revenues = data.map(d => d.totalRevenue);
-        const growthIcons = data.map(d => d.changePct >= 0 ? '↑' : '↓');
-        const growthColors = data.map(d => d.changePct >= 0 ? ANALYTICS_COLORS.positive : ANALYTICS_COLORS.negative);
+        const revenues = data.map(d => d.totalRevenue ?? (d as any).previousRevenue ?? 0);
+        const growthIcons = data.map(d => d.changePct == null ? '' : (d.changePct >= 0 ? '↑' : '↓'));
+        const growthColors = data.map(d => (d.changePct ?? 0) >= 0 ? ANALYTICS_COLORS.positive : ANALYTICS_COLORS.negative);
 
         return {
             tooltip: {
                 trigger: 'axis',
+                confine: true,
                 axisPointer: { type: 'shadow' },
                 formatter: (params: any) => {
                     const idx = params[0].dataIndex;
+                    const pct = data[idx].changePct;
+                    const changeHtml = pct != null
+                        ? `<br/>Change: <span style="color:${growthColors[idx]}">${growthIcons[idx]} ${Math.abs(pct)}%</span>`
+                        : '';
                     return `<strong>${locations[idx]}</strong><br/>
-                  Revenue: ${this._currency.transform(revenues[idx])}<br/>
-                  Change: <span style="color:${growthColors[idx]}">${growthIcons[idx]} ${Math.abs(data[idx].changePct)}%</span>`;
+                  This Month: ${this._currency.transform(revenues[idx])}${changeHtml}`;
                 },
                 backgroundColor: '#333',
                 textStyle: { color: '#fff', fontSize: 12 },
                 padding: [4, 8]
             },
-            grid: { left: 120, right: 20, top: 50, bottom: 50 },
+            grid: { left: 8, right: 56, top: 12, bottom: 28, containLabel: true },
             xAxis: {
                 type: 'value',
-                name: 'Revenue (₹)',
+                name: 'This Month (₹)',
+                nameLocation: 'middle',
+                nameGap: 20,
+                nameTextStyle: { fontSize: 10, color: ANALYTICS_COLORS.text },
                 axisLine: { lineStyle: { color: ANALYTICS_COLORS.axis } },
-                axisLabel: { color: ANALYTICS_COLORS.text, fontWeight: 500 },
+                axisLabel: { color: ANALYTICS_COLORS.text, fontWeight: 500, fontSize: 10, hideOverlap: true },
                 splitLine: { lineStyle: { type: 'dashed', color: ANALYTICS_COLORS.grid } },
             },
             yAxis: {
@@ -71,6 +78,9 @@ export class TopAreasRevenueComponent {
                 axisLabel: {
                     color: ANALYTICS_COLORS.text,
                     fontWeight: 500,
+                    fontSize: 11,
+                    width: 85,
+                    overflow: 'truncate',
                     formatter: (text: string) => text.split(',')[3] ?? text
                 },
             },
@@ -78,7 +88,7 @@ export class TopAreasRevenueComponent {
                 {
                     type: 'bar',
                     data: revenues,
-                    barWidth: 30,
+                    barWidth: 18,
                     label: {
                         show: true,
                         position: 'right',

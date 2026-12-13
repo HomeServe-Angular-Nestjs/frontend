@@ -1,78 +1,75 @@
-<div class="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden transition-all duration-300">
-    <!-- Header with Search and Toggle -->
-    <div class="p-4 md:p-6 bg-white flex flex-col sm:flex-row items-center gap-4">
-        <!-- Search Bar (Always visible) -->
-        <div class="relative flex-grow w-full">
-            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                <i class="fas fa-search text-gray-400"></i>
+<div class="space-y-2.5">
+    <!-- Single-Row Search + Filter Toolbar -->
+    <div class="flex items-center gap-2">
+        <!-- Search Input -->
+        <div class="relative flex-1 min-w-0">
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                <i class="fas fa-search text-slate-400 text-sm" aria-hidden="true"></i>
             </div>
             <input id="search" type="text" [(ngModel)]="searchText" (ngModelChange)="onSearchChange()"
-                placeholder="Search by service name, profession or description..."
-                class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-100 bg-gray-50/50 
-                       focus:ring-4 focus:ring-green-500/10 focus:border-green-500 outline-none transition-all duration-200 text-sm" />
+                placeholder="Search services..."
+                class="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 placeholder-slate-400
+                       focus:ring-2 focus:ring-green-600/20 focus:border-green-600 outline-none transition-all" />
         </div>
 
-        <div class="flex items-center gap-3 w-full sm:w-auto">
-            <!-- Filter Toggle -->
-            <button (click)="showFilters = !showFilters"
-                class="flex-grow sm:flex-none flex items-center justify-center gap-2 px-6 py-3 rounded-xl border-2 transition-all duration-200 font-semibold text-sm"
-                [ngClass]="showFilters 
-                ? 'bg-green-50 border-green-200 text-green-700 shadow-sm shadow-green-100' 
-                : 'bg-white border-gray-100 text-gray-600 hover:border-gray-200 hover:bg-gray-50'">
-                <i class="fas fa-sliders-h"></i>
-                <span>Filters</span>
-                <i class="fas fa-chevron-down text-[10px] transition-transform duration-300"
-                    [class.rotate-180]="showFilters"></i>
-            </button>
+        <!-- Square Filter Icon Button -->
+        <button type="button" (click)="showFilters = !showFilters"
+            [attr.aria-expanded]="showFilters"
+            aria-label="Toggle filters"
+            title="Filters"
+            class="relative w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 transition-colors"
+            [ngClass]="showFilters
+                ? 'bg-green-50 border-green-200 text-green-700'
+                : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'">
+            <i class="fas fa-sliders-h text-sm" aria-hidden="true"></i>
+            <span *ngIf="hasActiveAdvancedFilters"
+                class="absolute top-2 right-2 w-2 h-2 rounded-full bg-green-600 ring-2 ring-white"></span>
+        </button>
 
-            <!-- Reset Button (Visible if anything is changed) -->
-            <button *ngIf="searchText || selectedServiceStatus !== 'all' || selectedSortOption !== 'latest'"
-                (click)="resetServiceFilters()"
-                class="p-3 rounded-xl text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all duration-200"
-                title="Reset all filters">
-                <i class="fas fa-redo-alt"></i>
-            </button>
-        </div>
+        <!-- Reset Button -->
+        <button type="button" *ngIf="searchText || hasActiveAdvancedFilters"
+            (click)="resetServiceFilters()"
+            class="w-11 h-11 shrink-0 rounded-xl border border-slate-200 bg-white text-slate-400 hover:text-red-500 hover:bg-red-50 flex items-center justify-center transition-colors"
+            title="Reset all filters" aria-label="Reset all filters">
+            <i class="fas fa-redo-alt text-xs" aria-hidden="true"></i>
+        </button>
     </div>
 
     <!-- Collapsible Advanced Filters -->
     <div *ngIf="showFilters"
-        class="px-6 pb-6 pt-2 border-t border-gray-50 bg-white grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in slide-in-from-top-4 duration-300">
+        class="p-4 rounded-xl border border-slate-200 bg-white grid grid-cols-1 md:grid-cols-2 gap-4 shadow-sm">
 
         <!-- Service Status -->
-        <div class="space-y-2">
+        <div>
             <label for="status"
-                class="text-[12px] font-bold uppercase tracking-wider text-gray-400 flex items-center gap-2">
-                <i class="fas fa-toggle-on text-xs text-green-500"></i>
+                class="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5 mb-1.5">
+                <i class="fas fa-toggle-on text-xs text-green-700" aria-hidden="true"></i>
                 Visibility Status
             </label>
             <div class="relative">
                 <select id="status" [(ngModel)]="selectedServiceStatus" (ngModelChange)="onStatusChange()"
-                    class="w-full appearance-none px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50/50 
-                           focus:ring-4 focus:ring-green-500/10 focus:border-green-500 outline-none transition-all text-sm cursor-pointer">
+                    class="w-full h-10 appearance-none px-3.5 rounded-lg border border-slate-200 bg-slate-50/70
+                           focus:ring-2 focus:ring-green-600/20 focus:border-green-600 focus:bg-white outline-none transition-all text-sm text-slate-800 cursor-pointer">
                     <option *ngFor="let option of serviceStatusOptions" [value]="option.value">{{option.label}}</option>
                 </select>
-                <i
-                    class="fas fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-gray-300 text-[10px] pointer-events-none"></i>
+                <i class="fas fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] pointer-events-none" aria-hidden="true"></i>
             </div>
         </div>
 
-
         <!-- Sort By -->
-        <div class="space-y-2">
+        <div>
             <label for="sortBy"
-                class="text-[12px] font-bold uppercase tracking-wider text-gray-400 flex items-center gap-2">
-                <i class="fas fa-sort-amount-down text-xs text-amber-500"></i>
+                class="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5 mb-1.5">
+                <i class="fas fa-sort-amount-down text-xs text-amber-500" aria-hidden="true"></i>
                 Order By
             </label>
             <div class="relative">
                 <select id="sortBy" [(ngModel)]="selectedSortOption" (ngModelChange)="onSortChange()"
-                    class="w-full appearance-none px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50/50 
-                           focus:ring-4 focus:ring-green-500/10 focus:border-green-500 outline-none transition-all text-sm cursor-pointer">
+                    class="w-full h-10 appearance-none px-3.5 rounded-lg border border-slate-200 bg-slate-50/70
+                           focus:ring-2 focus:ring-green-600/20 focus:border-green-600 focus:bg-white outline-none transition-all text-sm text-slate-800 cursor-pointer">
                     <option *ngFor="let option of SortEnumOptions" [value]="option.value">{{option.label}}</option>
                 </select>
-                <i
-                    class="fas fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-gray-300 text-[10px] pointer-events-none"></i>
+                <i class="fas fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] pointer-events-none" aria-hidden="true"></i>
             </div>
         </div>
     </div>

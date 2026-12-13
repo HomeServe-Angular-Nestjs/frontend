@@ -1,53 +1,53 @@
 <!-- Scope Toggle -->
-<div class="flex items-center gap-1 mb-4">
-    <div class="inline-flex items-center rounded-full bg-white/100 backdrop-blur-md border border-gray-100 shadow-sm p-1 gap-1">
+<div class="mb-4">
+    <div class="grid grid-cols-2 w-full sm:w-auto sm:inline-grid rounded-xl bg-slate-100 p-1 gap-1">
         <button type="button"
             (click)="onScopeChange('month')"
-            [ngClass]="selectedScope === 'month' ? 'bg-gray-900 text-white shadow-sm' : 'text-gray-500 hover:text-gray-900'"
-            class="px-3 py-1.5 rounded-md text-xs font-semibold transition-colors duration-200 cursor-pointer">
+            [ngClass]="selectedScope === 'month' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+            class="px-4 py-2 rounded-lg text-xs font-semibold transition-colors duration-200 cursor-pointer text-center">
             This Month
         </button>
         <button type="button"
             (click)="onScopeChange('total')"
-            [ngClass]="selectedScope === 'total' ? 'bg-gray-900 text-white shadow-sm' : 'text-gray-500 hover:text-gray-900'"
-            class="px-3 py-1.5 rounded-md text-xs font-semibold transition-colors duration-200 cursor-pointer">
+            [ngClass]="selectedScope === 'total' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+            class="px-4 py-2 rounded-lg text-xs font-semibold transition-colors duration-200 cursor-pointer text-center">
             All Time
         </button>
     </div>
 </div>
 
 <!-- Skeleton Loading State -->
-<div *ngIf="isLoading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-    <div *ngFor="let i of [0,1,2,3,4]"
-        class="bg-white/80 backdrop-blur-md rounded-xl border border-gray-100 p-4 shadow-sm animate-pulse">
-        <div class="flex items-start justify-between mb-3">
-            <div class="w-10 h-10 rounded-lg bg-gray-200"></div>
-            <div class="w-14 h-3 bg-gray-200 rounded"></div>
+<div *ngIf="isLoading" class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+    <div *ngFor="let i of [0,1,2,3,4]; let last = last"
+        [ngClass]="{ 'col-span-2 lg:col-span-1': last }"
+        class="bg-white rounded-xl border border-slate-200/80 p-3.5 sm:p-4 shadow-sm animate-pulse">
+        <div class="flex items-start justify-between mb-2.5">
+            <div class="w-9 h-9 rounded-lg bg-slate-200"></div>
+            <div class="w-12 h-3 bg-slate-200 rounded"></div>
         </div>
         <div class="space-y-1.5">
-            <div class="h-2.5 w-20 bg-gray-200 rounded"></div>
-            <div class="h-6 w-14 bg-gray-300 rounded"></div>
+            <div class="h-2.5 w-20 bg-slate-200 rounded"></div>
+            <div class="h-6 w-12 bg-slate-300 rounded"></div>
         </div>
-        <div class="mt-3 pt-2.5 border-t border-gray-100">
-            <div class="h-2.5 w-16 bg-gray-200 rounded"></div>
+        <div class="mt-2.5 pt-2 border-t border-slate-100">
+            <div class="h-2.5 w-16 bg-slate-200 rounded"></div>
         </div>
     </div>
 </div>
 
 <!-- Live Cards -->
-<div *ngIf="!isLoading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-    <ng-container *ngFor="let overview of overviewTemplateItems">
-        <div
-            class="relative bg-white/80 backdrop-blur-md rounded-xl border border-gray-100 p-4 shadow-sm overflow-hidden">
-            <div class="pointer-events-none absolute -top-8 -right-8 w-24 h-24 rounded-full bg-gradient-to-br from-white to-transparent"></div>
+<div *ngIf="!isLoading" class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+    <ng-container *ngFor="let overview of overviewTemplateItems; let last = last">
+        <div [ngClass]="{ 'col-span-2 lg:col-span-1': last }"
+            class="relative bg-white rounded-xl border border-slate-200/80 p-3.5 sm:p-4 shadow-sm overflow-hidden">
 
-            <div class="flex items-start justify-between mb-3 relative">
-                <div class="w-10 h-10 rounded-lg ring-1 ring-inset flex items-center justify-center"
+            <div class="flex items-start justify-between mb-2.5 relative">
+                <div class="w-9 h-9 rounded-lg ring-1 ring-inset flex items-center justify-center shrink-0"
                     [ngClass]="getIconContainerClass(overview.label)">
-                    <i [class]="overview.icon + ' text-base'"></i>
+                    <i [class]="overview.icon + ' text-sm'"></i>
                 </div>
-                <svg *ngIf="overview.sparkline" viewBox="0 0 72 26" preserveAspectRatio="none"
-                    class="w-[60px] h-[22px] text-gray-300 opacity-60 pointer-events-none"
+                <svg *ngIf="overview.sparkline && overview.value > 0" viewBox="0 0 72 26" preserveAspectRatio="none"
+                    class="w-[56px] h-[20px] text-slate-300 opacity-70 pointer-events-none"
                     aria-hidden="true">
                     <polyline [attr.points]="overview.sparkline" fill="none" stroke="currentColor"
                         stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
@@ -55,23 +55,30 @@
             </div>
 
             <div class="relative">
-                <p class="text-xs font-medium text-gray-400">
+                <p class="text-xs font-medium text-slate-500 truncate">
                     {{ overview.label }}
                 </p>
-                <h3 class="mt-0.5 text-xl font-extrabold text-gray-900 tracking-tight">
+                <h3 class="mt-0.5 text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight tabular-nums">
                     {{ overview.value }}
                 </h3>
             </div>
 
-            <div *ngIf="overview.meta" class="relative mt-3 pt-2.5 border-t border-gray-100/80">
-                <span class="inline-flex items-center gap-1.5 text-xs font-semibold"
-                    [ngClass]="overview.meta.value >= 0 ? 'text-green-600' : 'text-red-600'">
-                    <i [class]="overview.meta.icon + ' text-[10px]'"></i>
-                    {{ overview.meta.value }}%
-                    <span class="text-gray-400 font-normal">
-                        {{ overview.meta.desc }}
+            <div *ngIf="overview.meta" class="relative mt-2.5 pt-2 border-t border-slate-100">
+                <ng-container *ngIf="overview.value === 0; else activeDelta">
+                    <span class="inline-flex items-center gap-1 text-xs font-medium text-slate-400 tabular-nums">
+                        — 0 {{ overview.meta.desc }}
                     </span>
-                </span>
+                </ng-container>
+                <ng-template #activeDelta>
+                    <span class="inline-flex items-center gap-1 text-xs font-semibold tabular-nums"
+                        [ngClass]="overview.meta.value >= 0 ? 'text-green-700' : 'text-red-600'">
+                        <i [class]="overview.meta.icon + ' text-[10px]'"></i>
+                        {{ overview.meta.value }}%
+                        <span class="text-slate-400 font-normal">
+                            {{ overview.meta.desc }}
+                        </span>
+                    </span>
+                </ng-template>
             </div>
         </div>
     </ng-container>

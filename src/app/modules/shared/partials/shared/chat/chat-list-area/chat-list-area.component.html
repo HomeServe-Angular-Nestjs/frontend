@@ -1,21 +1,48 @@
-<div class="flex h-full min-h-0 flex-col border-r bg-white">
+<div class="flex h-full min-h-[calc(100vh-8rem)] lg:min-h-0 flex-col bg-white pb-24 lg:pb-0">
+
+    <!-- ================= FILTER & COUNT BAR ================= -->
+    <div class="shrink-0 px-4 pt-3 pb-2 flex items-center justify-between gap-2">
+        <div class="bg-slate-100 p-0.5 rounded-lg text-xs flex items-center gap-0.5 shrink-0">
+            <button type="button" (click)="setFilterMode('all')"
+                [ngClass]="filterMode === 'all' ? 'bg-white text-slate-900 shadow-xs font-semibold' : 'text-slate-600 hover:text-slate-900 font-medium'"
+                class="px-2.5 py-1 rounded-md transition-all">
+                All
+            </button>
+            <button type="button" (click)="setFilterMode('unread')"
+                [ngClass]="filterMode === 'unread' ? 'bg-white text-slate-900 shadow-xs font-semibold' : 'text-slate-600 hover:text-slate-900 font-medium'"
+                class="px-2.5 py-1 rounded-md transition-all">
+                Unread
+            </button>
+        </div>
+
+        <span *ngIf="(chats$ | async) as visibleChats" class="text-xs text-slate-400 tabular-nums whitespace-nowrap">
+            {{ visibleChats.length }} {{ filterMode === 'unread' ? 'unread' : (visibleChats.length === 1 ? 'chat' : 'chats') }}
+        </span>
+    </div>
 
     <!-- ================= SEARCH ================= -->
-    <div class="shrink-0 border-b px-3 py-2">
-        <input type="text" placeholder="Search chats" [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange($event)"
-            class="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100" />
+    <div class="shrink-0 px-4 pb-3 border-b border-slate-100">
+        <div class="relative">
+            <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"
+                aria-hidden="true"></i>
+            <input type="text" placeholder="Search chats..." [(ngModel)]="searchTerm"
+                (ngModelChange)="onSearchChange($event)"
+                [ngClass]="theme.inputFocus"
+                class="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 transition-all" />
+        </div>
     </div>
 
     <!-- ================= CHAT LIST ================= -->
     <ng-container *ngIf="(isFetchingChats$ | async) && !(chats$ | async)?.length; else loaded">
         <!-- ================= LOADING SKELETON ================= -->
-        <div class="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 py-2">
-            <div *ngFor="let i of [0,1,2,3,4]" class="flex items-center gap-3 py-2">
-                <div class="w-10 h-10 rounded-full bg-gray-200 animate-pulse shrink-0"></div>
+        <div class="min-h-0 flex-1 overflow-y-auto divide-y divide-slate-100">
+            <div *ngFor="let i of [0,1,2,3,4]" class="flex items-center gap-3 px-4 py-3.5">
+                <div class="w-12 h-12 rounded-full bg-slate-200 animate-pulse shrink-0"></div>
                 <div class="flex-1 min-w-0 space-y-2">
-                    <div class="h-3 w-24 bg-gray-200 animate-pulse rounded"></div>
-                    <div class="h-2 w-40 bg-gray-200 animate-pulse rounded"></div>
+                    <div class="h-3.5 w-28 bg-slate-200 animate-pulse rounded"></div>
+                    <div class="h-3 w-44 bg-slate-200 animate-pulse rounded"></div>
                 </div>
+                <div class="h-3 w-12 bg-slate-200 animate-pulse rounded shrink-0"></div>
             </div>
         </div>
     </ng-container>
@@ -23,52 +50,60 @@
     <ng-template #loaded>
         <ng-container *ngIf="(chats$ | async) as chats">
             <div *ngIf="chats.length > 0; else noChats" class="min-h-0 flex-1 overflow-y-auto">
+                <ul>
+                    <li *ngFor="let chat of chats" (click)="viewMessages(chat.id)"
+                        [ngClass]="(selectedChatId$ | async) === chat.id ? theme.activeRow : ''"
+                        class="flex cursor-pointer items-center gap-3 px-4 py-3.5 border-b border-slate-100 hover:bg-slate-50 active:bg-slate-50 transition-colors">
 
-            <ul>
-                <li *ngFor="let chat of chats" (click)="viewMessages(chat.id)"
-                    class="flex cursor-pointer items-center gap-3 border-b px-3 py-3 transition hover:bg-gray-50">
+                        <!-- Avatar -->
+                        <div class="relative shrink-0">
+                            <img [src]="imageHandler(chat.receiver.avatar)" alt="avatar" (error)="onImgError($event)"
+                                class="w-12 h-12 rounded-full object-cover border border-slate-100" />
+                        </div>
 
-                    <!-- Avatar -->
-                    <img [src]="imageHandler(chat.receiver.avatar)" alt="avatar" (error)="onImgError($event)"
-                        class="w-10 h-10 rounded-full object-cover" />
+                        <!-- Name + Last Message -->
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <p class="text-sm font-semibold text-slate-900 truncate">
+                                    {{ chat.receiver.name }}
+                                </p>
+                            </div>
+                            <p class="text-xs sm:text-sm truncate mt-0.5"
+                                [ngClass]="chat.unreadMessages > 0 ? 'text-slate-900 font-medium' : 'text-slate-500'">
+                                {{ chat.lastMessage || 'No messages yet' }}
+                            </p>
+                        </div>
 
-                    <!-- Name + Last Message -->
-                    <div class="flex-1 min-w-0">
-                        <p class="font-medium text-sm text-gray-800 truncate">
-                            {{ chat.receiver.name }}
-                        </p>
-                        <p class="text-xs text-gray-500 truncate">
-                            {{ chat.lastMessage || 'No messages yet' }}
-                        </p>
-                    </div>
+                        <!-- Time + Unread -->
+                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                            <p *ngIf="chat.lastSeenAt as date"
+                                class="text-[11px] text-slate-400 tabular-nums whitespace-nowrap">
+                                {{ getLastSeenAt(date) }}
+                            </p>
 
-                    <!-- Time + Unread -->
-                    <div class="flex flex-col items-end gap-1 shrink-0">
-                        <p *ngIf="chat.lastSeenAt as date" class="text-[11px] text-gray-400 whitespace-nowrap">
-                            {{ getLastSeenAt(date) }}
-                        </p>
-
-                        <span *ngIf="chat.unreadMessages > 0" class="min-w-[18px] h-[18px] px-1.5
-                     text-[11px] flex items-center justify-center
-                     text-white bg-blue-600 rounded-full">
-                            {{ chat.unreadMessages }}
-                        </span>
-                    </div>
-
-                </li>
-            </ul>
-
-        </div>
+                            <span *ngIf="chat.unreadMessages > 0"
+                                [ngClass]="theme.unreadBadge"
+                                class="min-w-[20px] h-5 px-1.5 text-[11px] font-bold flex items-center justify-center text-white rounded-full tabular-nums">
+                                {{ chat.unreadMessages }}
+                            </span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
         </ng-container>
     </ng-template>
 
     <!-- ================= EMPTY ================= -->
     <ng-template #noChats>
-        <div class="flex flex-col items-center justify-center h-full text-gray-400">
-            <i class="fas fa-comment-dots text-4xl mb-3"></i>
-            <p class="text-sm font-medium">No chats yet</p>
-            <p class="text-xs text-gray-500 mt-1 text-center px-4">
-                Start a new conversation to see it here.
+        <div class="flex flex-col items-center justify-center flex-1 min-h-[280px] px-4 text-center text-slate-400">
+            <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mb-3">
+                <i class="fas fa-comment-dots text-xl text-slate-400"></i>
+            </div>
+            <p class="text-sm font-semibold text-slate-700">
+                {{ searchTerm || filterMode === 'unread' ? 'No conversations found' : 'No chats yet' }}
+            </p>
+            <p class="text-xs text-slate-500 mt-1 max-w-xs">
+                {{ searchTerm || filterMode === 'unread' ? 'Try adjusting your search or filter.' : 'Start a new conversation to see it here.' }}
             </p>
         </div>
     </ng-template>

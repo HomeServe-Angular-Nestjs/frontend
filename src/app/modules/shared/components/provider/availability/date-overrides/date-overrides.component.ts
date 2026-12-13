@@ -35,6 +35,7 @@ export class ProviderAvailabilityDateOverridesComponent implements OnInit, OnDes
   availability = signal<ModalAvailabilityType | null>(null);
   today = new Date().toISOString().split('T')[0];
   modal = false;
+  slotAttempted = false;
   isLoading = true;
   isSaving = signal(false);
 
@@ -130,6 +131,7 @@ export class ProviderAvailabilityDateOverridesComponent implements OnInit, OnDes
 
   selectAvailability(type: ModalAvailabilityType) {
     this.availability.set(type);
+    this.slotAttempted = false;
 
     if (type === 'unavailable') {
       this.timeRanges.clear();
@@ -137,6 +139,7 @@ export class ProviderAvailabilityDateOverridesComponent implements OnInit, OnDes
   }
 
   addDraftSlot() {
+    this.slotAttempted = true;
     if (this.addSlotDisabled || this.slotDraftError) {
       if (this.slotDraftError) {
         this._toastr.error(this.slotDraftError);
@@ -158,6 +161,7 @@ export class ProviderAvailabilityDateOverridesComponent implements OnInit, OnDes
 
   closeModal() {
     this.modal = false;
+    this.slotAttempted = false;
     this.form.reset();
     this.timeRanges.clear();
     this.slotDraftForm.reset();
@@ -180,6 +184,7 @@ export class ProviderAvailabilityDateOverridesComponent implements OnInit, OnDes
     }
 
     if (this.slotsRequiredError) {
+      this.slotAttempted = true;
       this._toastr.error(this.slotsRequiredError);
       return;
     }

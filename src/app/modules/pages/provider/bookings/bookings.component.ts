@@ -16,6 +16,7 @@ export class ProviderBookingsComponent implements OnInit {
     private readonly _sharedService = inject(SharedDataService);
 
     filters: IBookingFilter = {};
+    filtersExpanded = false;
 
     ngOnInit(): void {
         this._sharedService.setProviderHeader('Booking Management')
@@ -23,6 +24,18 @@ export class ProviderBookingsComponent implements OnInit {
 
     onFiltersChanged(updatedFilters: IBookingFilter) {
         this.filters = updatedFilters;
+    }
+
+    toggleFilters(): void {
+        this.filtersExpanded = !this.filtersExpanded;
+    }
+
+    get activeFilterCount(): number {
+        let count = 0;
+        if (this.filters.bookingStatus) count++;
+        if (this.filters.paymentStatus) count++;
+        if (this.filters.date) count++;
+        return count;
     }
 
     getCurrentDate(): string {

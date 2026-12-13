@@ -52,6 +52,7 @@ export class ProviderDefaultAvailabilityComponent implements OnInit, OnDestroy {
   editorIndex: number | null = null;
   editorDraft = { from: '', to: '' };
   private editingSlot: { from: string; to: string } | null = null;
+  collapsedDays = new Set<string>(Object.values(WeekEnum));
 
   weeklyAvailability: IAvailabilityListView[] = [
     { label: WeekEnum.SUN, active: false, timeRanges: [] },
@@ -111,11 +112,24 @@ export class ProviderDefaultAvailabilityComponent implements OnInit, OnDestroy {
     return this.editorDay === day;
   }
 
+  isDayCollapsed(day: IAvailabilityListView): boolean {
+    return this.collapsedDays.has(day.label);
+  }
+
+  toggleDayCollapse(day: IAvailabilityListView): void {
+    if (this.collapsedDays.has(day.label)) {
+      this.collapsedDays.delete(day.label);
+    } else {
+      this.collapsedDays.add(day.label);
+    }
+  }
+
   dayError(day: IAvailabilityListView): string | null {
     return this._validateDay(day);
   }
 
   openAddSlot(day: IAvailabilityListView) {
+    this.collapsedDays.delete(day.label);
     const suggestion = this._suggestNextSlot(day);
     this.editorDay = day;
     this.editorIndex = null;

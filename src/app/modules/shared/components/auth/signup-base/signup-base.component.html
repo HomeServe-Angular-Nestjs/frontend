@@ -5,9 +5,11 @@
         <img [src]="config.backgroundImage" class="w-full h-full object-cover opacity-20" alt="background" />
     </div>
 
-    <div class="container mx-auto px-4 flex flex-col md:flex-row items-center justify-center gap-20 relative z-10">
+    <div class="container mx-auto px-4 flex flex-col md:flex-row items-center justify-center relative z-10"
+        [ngClass]="config.type === 'provider' ? 'gap-0 md:gap-20' : 'gap-20'">
         <!-- Left side content -->
-        <div class="md:w-1/2 text-center md:text-left mb-8 md:mb-0">
+        <div class="md:w-1/2 text-center md:text-left mb-8 md:mb-0"
+            [ngClass]="{'hidden md:block': config.type === 'provider'}">
             <h1 class="text-4xl font-bold title-text mb-4 font-poppins">
                 {{config.title}}
             </h1>
@@ -35,7 +37,7 @@
 
         <!-- Right side signup form -->
         <div class="md:w-1/2 max-w-md w-full">
-            <div class="bg-white/95 backdrop-blur-lg p-10 rounded-2xl shadow-xl border border-gray-100">
+            <div class="bg-white/95 backdrop-blur-lg p-6 sm:p-10 rounded-2xl shadow-xl border border-gray-100">
 
                 <!-- Logo / Title -->
                 <div class="flex items-center justify-center mb-8 group cursor-pointer">
@@ -107,7 +109,8 @@
     </div>
 
     <!-- Trust indicators at the bottom -->
-    <div class="absolute bottom-4 left-0 right-0 flex justify-center space-x-8 text-sm text-gray-600">
+    <div class="absolute bottom-4 left-0 right-0 justify-center space-x-8 text-sm text-gray-600"
+        [ngClass]="config.type === 'provider' ? 'hidden md:flex' : 'flex'">
         <div class="flex items-center">
             <i class="fas fa-check-circle text-indigo-500 mr-2"></i>
             <span>Trusted by 10,000+ customers</span>

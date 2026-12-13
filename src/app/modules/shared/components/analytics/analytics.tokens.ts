@@ -3,7 +3,7 @@
  * Single source of truth for the analytics UI system.
  */
 
-export type AnalyticsChartHeight = 'small' | 'standard' | 'large';
+export type AnalyticsChartHeight = 'small' | 'medium' | 'standard' | 'large';
 
 /** Semantic ECharts color palette. Keeps the emerald brand identity. */
 export const ANALYTICS_COLORS = {
@@ -40,9 +40,10 @@ export const ANALYTICS_SERIES: string[] = [
 
 /** Height classes used by analytics-chart-card. */
 export const CHART_HEIGHT_CLASS: Record<AnalyticsChartHeight, string> = {
-    small: 'h-[320px]',
-    standard: 'h-[400px]',
-    large: 'h-[500px]',
+    small: 'h-48 md:h-64',
+    medium: 'h-56 sm:h-64',
+    standard: 'h-52 md:h-72',
+    large: 'h-60 md:h-80',
 };
 
 /** Shared card chrome. */

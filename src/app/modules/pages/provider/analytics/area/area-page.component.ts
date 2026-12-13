@@ -99,10 +99,10 @@ export class ProviderAreaAnalyticsComponent implements OnInit {
         if (s.totalBookings > 0) {
             insights.push({ text: `You recorded ${s.totalBookings} completed bookings across your service areas this month.`, icon: 'fa-solid fa-calendar-check', tone: 'info' });
         }
-        if (s.topPerformingArea && s.topPerformingArea !== 'N/A') {
+        if (s.topPerformingArea && s.topPerformingArea !== 'N/A' && s.topPerformingArea !== 'Unknown') {
             insights.push({ text: `${s.topPerformingArea} is your top-performing area this month.`, icon: 'fa-solid fa-trophy', tone: 'positive' });
         }
-        if (s.underperformingArea && s.underperformingArea !== 'N/A' && s.underperformingArea !== s.topPerformingArea) {
+        if (s.underperformingArea && s.underperformingArea !== 'N/A' && s.underperformingArea !== 'Unknown' && s.underperformingArea !== s.topPerformingArea) {
             insights.push({ text: `${s.underperformingArea} declined this month — consider targeted marketing there.`, icon: 'fa-solid fa-arrow-trend-down', tone: 'negative' });
         }
         if (s.peakBookingHour && s.peakBookingHour !== 'N/A') {
@@ -113,6 +113,6 @@ export class ProviderAreaAnalyticsComponent implements OnInit {
     }
 
     ngOnInit(): void {
-        this._sharedService.setProviderHeader('Area Analytics');
+        this._sharedService.setProviderHeader('Area');
     }
 }

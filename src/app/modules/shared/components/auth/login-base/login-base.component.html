@@ -4,9 +4,11 @@
         <img [src]="config.backgroundImage" class="w-full h-full object-cover opacity-20" alt="background" />
     </div>
 
-    <div class="container mx-auto px-4 flex flex-col md:flex-row items-center justify-center gap-20 relative z-10">
+    <div class="container mx-auto px-4 flex flex-col md:flex-row items-center justify-center relative z-10"
+        [ngClass]="config.type === 'provider' ? 'gap-0 md:gap-20' : 'gap-20'">
         <!-- Left side content -->
-        <div class="md:w-1/2 text-center md:text-left mb-8 md:mb-0">
+        <div class="md:w-1/2 text-center md:text-left mb-8 md:mb-0"
+            [ngClass]="{'hidden md:block': config.type === 'provider'}">
             <h1 class="text-4xl font-bold title-text mb-4">
                 {{config.title}}
             </h1>
@@ -17,7 +19,7 @@
 
         <!-- Right side login form -->
         <div class="md:w-1/2 max-w-md w-full">
-            <div class="bg-white/95 backdrop-blur-lg p-8 rounded-xl shadow-2xl">
+            <div class="bg-white/95 backdrop-blur-lg p-6 sm:p-8 rounded-xl shadow-2xl">
                 <!-- Logo / Title -->
                 <div class="flex items-center justify-center mb-8 group cursor-pointer">
                     <svg width="32" height="26" viewBox="0 0 28 22" fill="none" xmlns="http://www.w3.org/2000/svg"
@@ -37,7 +39,8 @@
 
                 <form [formGroup]="form" (submit)="submitForm()" class="space-y-4">
                     <div>
-                        <label for="email" class="block text-sm font-medium text-gray-700">Email Address</label>
+                        <label for="email" class="block text-sm font-medium text-gray-700">Email
+                            Address</label>
                         <input formControlName="email" type="email" placeholder="Enter your email" required
                             class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 sm:text-sm form-input" />
                     </div>
@@ -65,7 +68,7 @@
                     </button>
                 </form>
 
-                <div class="mt-6" *ngIf="config.socialAuth?.google || config.socialAuth?.facebook">
+                <div class="mt-6" *ngIf="config.socialAuth.google || config.socialAuth.facebook">
                     <div class="relative">
                         <div class="absolute inset-0 flex items-center">
                             <div class="w-full border-t border-gray-300"></div>
@@ -76,7 +79,7 @@
                     </div>
 
                     <div class="mt-4 space-y-3">
-                        <button type="button" (click)="getGoogleAuthUrl()" *ngIf="config.socialAuth?.google"
+                        <button type="button" (click)="getGoogleAuthUrl()" *ngIf="config.socialAuth.google"
                             class="w-full flex justify-center items-center gap-3 py-2 px-4 border border-gray-200 rounded-lg shadow-sm bg-white text-gray-700 hover:bg-gray-50 hover:shadow-md transition">
                             <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 48 48">
                                 <path fill="#fbc02d"
@@ -94,7 +97,7 @@
                             </svg>
                             <span>Sign up with Google</span>
                         </button>
-                        <button *ngIf="config.socialAuth?.facebook"
+                        <button *ngIf="config.socialAuth.facebook"
                             class="w-full flex justify-center items-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors duration-200">
                             <img src="assets/images/facebook-icon.png" alt="Facebook" class="w-5 h-5 mr-2" />
                             Login with Facebook
@@ -115,7 +118,8 @@
     </div>
 
     <!-- Trust indicators -->
-    <div class="absolute bottom-4 left-0 right-0 flex justify-center space-x-8 text-sm text-gray-600">
+    <div class="absolute bottom-4 left-0 right-0 justify-center space-x-8 text-sm text-gray-600"
+        [ngClass]="config.type === 'provider' ? 'hidden md:flex' : 'flex'">
         <div *ngFor="let indicator of config.trustIndicators" class="flex items-center">
             <i [class]="indicator.icon + ' title-text mr-2'"></i>
             <span>{{indicator.text}}</span>

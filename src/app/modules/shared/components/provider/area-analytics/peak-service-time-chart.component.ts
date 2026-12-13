@@ -13,11 +13,11 @@ import { AnalyticsChartCardComponent } from '../../analytics/analytics-chart-car
         <app-analytics-chart-card
             title="Peak Service Times"
             subtitle="Shows when your services are most in demand"
-            [height]="'large'"
+            [height]="'medium'"
             [hasData]="peakServiceData.length > 0"
             emptyTitle="No demand data"
             emptyMessage="Peak service times will appear here once bookings are recorded.">
-            <div echarts [options]="chartOption" class="h-full w-full"></div>
+            <div echarts [options]="chartOption" [autoResize]="true" class="h-full w-full min-w-0"></div>
         </app-analytics-chart-card>
     `,
 })
@@ -41,6 +41,7 @@ export class PeakServiceTimesComponent {
         return {
             tooltip: {
                 trigger: 'axis',
+                confine: true,
                 formatter: (params: any) => {
                     const d = params[0].dataIndex;
                     return `<strong>${hours[d]}</strong><br/>
@@ -48,21 +49,22 @@ export class PeakServiceTimesComponent {
                             Weekend Bookings: ${weekendData[d]}`;
                 },
                 backgroundColor: '#333',
-                textStyle: { color: '#fff' },
+                textStyle: { color: '#fff', fontSize: 12 },
                 padding: [8, 12]
             },
-            legend: { data: ['Weekday', 'Weekend'], textStyle: { color: '#374151', fontWeight: 500 }, top: 10 },
-            grid: { left: 50, right: 20, top: 60, bottom: 50 },
+            legend: { data: ['Weekday', 'Weekend'], textStyle: { color: '#374151', fontWeight: 500, fontSize: 11 }, top: 0, itemWidth: 12, itemHeight: 8 },
+            grid: { left: 10, right: 14, top: 38, bottom: 10, containLabel: true },
             xAxis: {
                 type: 'category',
                 data: this.hours,
-                axisLabel: { color: '#374151', fontWeight: 500, rotate: 45 },
+                axisLabel: { color: '#374151', fontWeight: 500, fontSize: 10, rotate: 35 },
                 axisLine: { lineStyle: { color: '#ccc' } }
             },
             yAxis: {
                 type: 'value',
                 name: 'Bookings',
-                axisLabel: { color: '#374151', fontWeight: 500 },
+                nameTextStyle: { fontSize: 10, color: '#374151' },
+                axisLabel: { color: '#374151', fontWeight: 500, fontSize: 10 },
                 axisLine: { lineStyle: { color: '#ccc' } },
                 splitLine: { lineStyle: { type: 'dashed', color: '#E5E7EB' } }
             },

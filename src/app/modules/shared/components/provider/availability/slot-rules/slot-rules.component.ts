@@ -31,6 +31,15 @@ export class ProviderAvailabilityComponentSlotRulesComponent implements OnDestro
   readonly isSaving = signal(false);
   readonly isLoading = signal(true);
   readonly limitReached = signal(false);
+  readonly showBufferHelp = signal(false);
+
+  toggleBufferHelp() {
+    this.showBufferHelp.update(v => !v);
+  }
+
+  closeBufferHelp() {
+    this.showBufferHelp.set(false);
+  }
 
   readonly originalBufferTime = computed(
     () => this.provider()?.bufferTime ?? 0

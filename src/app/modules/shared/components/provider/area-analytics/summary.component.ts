@@ -10,17 +10,19 @@ import { KpiCardGridComponent } from '../../analytics/kpi-card-grid/kpi-card-gri
     imports: [CommonModule, KpiCardComponent, KpiCardGridComponent],
     template: `
         <app-kpi-card-grid>
-            <app-kpi-card
-                *ngFor="let card of areaKpis"
-                [label]="card.label"
-                [value]="getCardValue(card)"
-                [icon]="card.icon"
-                [iconColor]="card.iconColor"
-                [badge]="card.badge"
-                [badgeClass]="card.badgeColor"
-                [description]="card.description"
-                [tone]="card.tone">
-            </app-kpi-card>
+            <ng-container *ngFor="let card of areaKpis">
+                <app-kpi-card
+                    *ngIf="getCardValue(card) !== 'Unknown' && getCardValue(card) !== 'N/A'"
+                    [label]="card.label"
+                    [value]="getCardValue(card)"
+                    [icon]="card.icon"
+                    [iconColor]="card.iconColor"
+                    [badge]="card.badge"
+                    [badgeClass]="card.badgeColor"
+                    [description]="card.description"
+                    [tone]="card.tone">
+                </app-kpi-card>
+            </ng-container>
         </app-kpi-card-grid>
     `,
 })

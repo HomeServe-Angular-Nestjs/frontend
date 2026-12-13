@@ -13,11 +13,11 @@ import { AnalyticsChartCardComponent } from '../../analytics/analytics-chart-car
         <app-analytics-chart-card
             title="Service Demand Heatmap"
             subtitle="Visualizes when services are most in demand throughout the week"
-            [height]="'large'"
+            [height]="'medium'"
             [hasData]="serviceDemandData.length > 0"
             emptyTitle="No demand data"
             emptyMessage="Service demand will appear here once bookings are recorded.">
-            <div echarts [options]="chartOption" class="h-full w-full"></div>
+            <div echarts [options]="chartOption" [autoResize]="true" class="h-full w-full min-w-0"></div>
         </app-analytics-chart-card>
     `,
 })
@@ -44,25 +44,26 @@ export class ServiceDemandHeatmapComponent {
         this.chartOption = {
             tooltip: {
                 position: 'top',
+                confine: true,
                 backgroundColor: '#1B5E20',
-                textStyle: { color: '#fff' },
+                textStyle: { color: '#fff', fontSize: 12 },
                 borderWidth: 0,
                 formatter: ({ value }: any) =>
                     `<b>${this.days[value[0]]}, ${this.hours[value[1]]}</b><br/>Bookings: ${value[2]}`
             },
-            grid: { top: 0, left: 70, right: 30, bottom: 90 },
+            grid: { top: 10, left: 8, right: 12, bottom: 48, containLabel: true },
             xAxis: {
                 type: 'category',
                 data: this.days,
                 splitArea: { show: true },
-                axisLabel: { color: '#374151', fontWeight: 600 },
+                axisLabel: { color: '#374151', fontWeight: 600, fontSize: 10 },
                 axisLine: { lineStyle: { color: '#ccc' } }
             },
             yAxis: {
                 type: 'category',
                 data: this.hours,
                 splitArea: { show: true },
-                axisLabel: { color: '#374151', fontWeight: 600 },
+                axisLabel: { color: '#374151', fontWeight: 600, fontSize: 10 },
                 axisLine: { lineStyle: { color: '#ccc' } }
             },
             visualMap: {
@@ -71,10 +72,12 @@ export class ServiceDemandHeatmapComponent {
                 calculable: true,
                 orient: 'horizontal',
                 left: 'center',
-                bottom: 20,
+                bottom: 0,
+                itemWidth: 12,
+                itemHeight: 80,
                 text: ['Max', 'Min'],
-                textGap: 12,
-                textStyle: { color: '#374151', fontWeight: 600 },
+                textGap: 8,
+                textStyle: { color: '#374151', fontWeight: 600, fontSize: 10 },
                 inRange: { color: ['#E8F5E9', '#1B5E20'] }
             },
             series: [{

@@ -1,6 +1,7 @@
 import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NotificationSocketService } from '../../../../core/services/socket-service/notification.service';
+import { SharedDataService } from '../../../../core/services/public/shared-data.service';
 import { INotification } from '../../../../core/models/notification.model';
 import { NotificationType, NotificationTemplateId } from '../../../../core/enums/enums';
 import { ToastNotificationService } from '../../../../core/services/public/toastr.service';
@@ -15,10 +16,10 @@ import { notificationAction } from '../../../../store/notification/notification.
     standalone: true,
     imports: [CommonModule],
     templateUrl: './notification.component.html',
-    styleUrls: ['./notification.component.css']
 })
 export class ProviderNotificationComponent implements OnInit, OnDestroy {
     private readonly _notificationService = inject(NotificationSocketService);
+    private readonly _sharedService = inject(SharedDataService);
     private readonly _toastr = inject(ToastNotificationService);
     private readonly _router = inject(Router);
     private readonly _store = inject(Store);
@@ -26,13 +27,14 @@ export class ProviderNotificationComponent implements OnInit, OnDestroy {
 
     notifications = signal<INotification[]>([]);
     hasMore = signal(false);
-    activeFilter = signal<NotificationType | 'all'>('all');
+    activeFilter = signal<NotificationType | 'all' | 'unread'>('all');
 
     readonly NotificationType = NotificationType;
     readonly loading$ = this._store.select(isNotificationLoading)
         .pipe(takeUntil(this._destroy$));
 
     ngOnInit(): void {
+        this._sharedService.setProviderHeader('Notifications');
         this._fetchNotifications();
     }
 
@@ -40,10 +42,11 @@ export class ProviderNotificationComponent implements OnInit, OnDestroy {
         const filter = this.activeFilter();
         const all = this.notifications();
         if (filter === 'all') return all;
+        if (filter === 'unread') return all.filter(n => !n.isRead);
         return all.filter(n => n.type === filter);
     }
 
-    setFilter(filter: NotificationType | 'all'): void {
+    setFilter(filter: NotificationType | 'all' | 'unread'): void {
         this.activeFilter.set(filter);
     }
 

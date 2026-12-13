@@ -1,25 +1,33 @@
-<section class="card space-y-6">
+<section class="card space-y-3 sm:space-y-4">
 
     <!-- Header -->
-    <div class="flex items-start justify-between gap-4">
-        <div class="space-y-1">
-            <h2 class="section-title">Date overrides</h2>
-            <p class="section-subtext">Change availability for specific dates.</p>
+    <div class="flex items-center justify-between gap-3">
+        <div class="space-y-0.5 min-w-0">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Date overrides</h2>
+            <p class="text-xs text-slate-500">
+                <span class="md:hidden">Custom dates &amp; closures</span>
+                <span class="hidden md:inline">Change availability for specific dates.</span>
+            </p>
         </div>
-        <app-button *ngIf="overrides().length" (clicked)="openModal()"
-            buttonClass="btn-cta" text="+ Add Override"></app-button>
+        <button type="button" *ngIf="overrides().length" (click)="openModal()"
+            class="h-9 px-3 rounded-lg bg-green-700 hover:bg-green-800 text-white text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1 shadow-xs transition-colors">
+            <span class="md:hidden">+ Add</span>
+            <span class="hidden md:inline">+ Add Override</span>
+        </button>
     </div>
 
     <!-- Content -->
-    <div class="min-h-[120px]">
+    <div class="min-h-[100px]">
 
         <!-- Skeleton Loading -->
         <ng-container *ngIf="isLoading; else overrideContent">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <div *ngFor="let i of [0,1,2]" class="rounded-lg border border-neutral-200 p-4 space-y-3">
-                    <div class="skeleton h-5 w-24"></div>
-                    <div class="skeleton h-4 w-32"></div>
-                    <div class="skeleton h-3 w-full"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
+                <div *ngFor="let i of [0,1,2]" class="rounded-xl border border-slate-200 p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <div class="skeleton h-4 w-28"></div>
+                        <div class="skeleton h-6 w-6 rounded-lg"></div>
+                    </div>
+                    <div class="skeleton h-5 w-24 rounded-md"></div>
                 </div>
             </div>
         </ng-container>
@@ -27,216 +35,231 @@
         <!-- Loaded Content -->
         <ng-template #overrideContent>
             <ng-container *ngIf="overrides().length; else noOverrides">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
 
-                <div *ngFor="let override of overrides()"
-                    class="group relative rounded-lg border p-4 transition-all duration-200 animate-card-in"
-                    [ngClass]="override.isAvailable
-                        ? 'bg-green-50/50 border-green-300 hover:bg-white hover:shadow-md'
-                        : 'bg-red-50/50 border-red-300 hover:bg-white hover:shadow-md'">
+                    <div *ngFor="let override of overrides()"
+                        class="rounded-xl border p-3 space-y-1.5 transition-colors duration-150 animate-card-in"
+                        [ngClass]="override.isAvailable
+                        ? 'bg-green-50/50 border-green-200 hover:bg-white'
+                        : 'bg-rose-50/50 border-rose-200 hover:bg-white'">
 
-                    <!-- Delete Button -->
-                    <app-button (clicked)="deleteOverride(override.date)"
-                        buttonClass="absolute top-3 right-3 text-gray-400 hover:text-gray-600 transition-colors text-lg leading-none"
-                        text="&times;"></app-button>
+                        <!-- Top Row -->
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0 flex-wrap">
+                                <span class="text-sm font-semibold text-slate-900 tabular-nums whitespace-nowrap">
+                                    <span class="md:hidden">{{ override.date | date : 'MMM d, y' }}</span>
+                                    <span class="hidden md:inline">{{ override.date | date : 'MMMM d, y' }}</span>
+                                </span>
 
-                    <div class="space-y-3 pr-8">
-                        <!-- Status badge -->
-                        <span class="badge" [ngClass]="override.isAvailable ? 'badge-green' : 'badge-red'">
-                            {{ override.isAvailable ? 'Custom Hours' : 'Unavailable' }}
-                        </span>
+                                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full whitespace-nowrap shrink-0"
+                                    [ngClass]="override.isAvailable ? 'bg-green-100 text-green-700' : 'bg-rose-100 text-rose-700'">
+                                    {{ override.isAvailable ? 'Custom Hours' : 'Unavailable' }}
+                                </span>
+                            </div>
 
-                        <!-- Date -->
-                        <p class="text-base font-bold text-gray-900">
-                            {{ override.date | date : 'MMMM d, y' }}
-                        </p>
+                            <button type="button" (click)="deleteOverride(override.date)"
+                                aria-label="Delete override"
+                                class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 shrink-0 transition-colors text-base leading-none">
+                                &times;
+                            </button>
+                        </div>
 
-                        <!-- Time chips -->
-                        <div *ngIf="override.isAvailable" class="flex flex-wrap gap-1.5">
-                            <span *ngFor="let range of override.timeRanges" class="chip">
+                        <!-- Bottom Detail Row (Only When Needed) -->
+                        <div *ngIf="override.isAvailable && override.timeRanges?.length" class="flex flex-wrap gap-1.5">
+                            <span *ngFor="let range of override.timeRanges"
+                                class="text-xs font-medium text-slate-700 bg-white/90 border border-green-200/80 px-2 py-0.5 rounded-md tabular-nums whitespace-nowrap">
                                 {{ range.startTime }} – {{ range.endTime }}
                             </span>
                         </div>
 
-                        <!-- Reason -->
-                        <p class="text-xs text-gray-500 leading-relaxed">
-                            {{ override.reason || reasonFallback(override) }}
+                        <p *ngIf="override.reason" class="text-xs text-slate-600 leading-snug break-words">
+                            {{ override.reason }}
                         </p>
                     </div>
                 </div>
-            </div>
-        </ng-container>
+            </ng-container>
 
-        <!-- Empty State -->
-        <ng-template #noOverrides>
-            <div class="w-full flex flex-col items-center justify-center text-center py-10">
+            <!-- Empty State -->
+            <ng-template #noOverrides>
+                <div class="w-full flex flex-col items-center justify-center text-center py-10">
 
-                <div class="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center mb-4">
-                    <i class="fas fa-calendar-days text-gray-400 text-xl"></i>
+                    <div class="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center mb-4">
+                        <i class="fas fa-calendar-days text-gray-400 text-xl"></i>
+                    </div>
+
+                    <h3 class="text-base font-semibold text-gray-900">
+                        No overrides yet
+                    </h3>
+
+                    <p class="text-sm text-gray-500 mt-1 max-w-xs">
+                        Set special availability for specific dates.
+                    </p>
+
+                    <app-button class="mt-5" (clicked)="openModal()" buttonClass="btn-cta !bg-green-700 hover:!bg-green-800"
+                        text="+ Add Override"></app-button>
                 </div>
-
-                <h3 class="text-base font-semibold text-gray-900">
-                    No overrides yet
-                </h3>
-
-                <p class="text-sm text-gray-500 mt-1 max-w-xs">
-                    Set special availability for specific dates.
-                </p>
-
-                <app-button class="mt-5" (clicked)="openModal()"
-                    buttonClass="btn-cta" text="+ Add Override"></app-button>
-            </div>
-        </ng-template>
+            </ng-template>
         </ng-template>
     </div>
 </section>
 
 <!-- Date Override Modal -->
-<div *ngIf="modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog"
-    aria-modal="true">
+<div *ngIf="modal"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[1px]"
+    role="dialog" aria-modal="true">
 
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md px-6 py-6 animate-scale-in">
+    <div class="w-full max-w-md max-h-[85vh] flex flex-col rounded-2xl bg-white shadow-xl overflow-hidden animate-scale-in">
 
-        <!-- Header -->
-        <div class="flex items-center justify-between mb-6">
-            <h3 class="text-lg font-bold text-gray-900">
+        <!-- Header (Pinned) -->
+        <div class="shrink-0 flex items-center justify-between px-4 py-3.5 border-b border-slate-100">
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">
                 Add Date Override
             </h3>
 
-            <button type="button" (click)="closeModal()"
-                class="w-8 h-8 inline-flex items-center justify-center rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition text-2xl leading-none">
+            <button type="button" (click)="closeModal()" aria-label="Close modal"
+                class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition text-2xl leading-none">
                 &times;
             </button>
         </div>
 
-        <!-- Availability -->
-        <div class="mb-6 space-y-3">
-            <label class="block text-xs font-bold uppercase tracking-wider text-gray-500">
-                Availability
-            </label>
-
-            <div class="grid grid-cols-2 gap-3">
-                <button type="button" (click)="selectAvailability('custom')"
-                    class="flex flex-col items-center gap-1.5 px-4 py-3 rounded-xl border text-sm font-semibold transition"
-                    [ngClass]="availability() === 'custom'
-                      ? 'bg-green-600 border-green-600 text-white shadow-md'
-                      : 'bg-white border-gray-200 text-gray-600 hover:bg-green-50 hover:border-green-300'">
-                    <i class="fas fa-clock text-base"></i>
-                    Custom hours
-                </button>
-
-                <button type="button" (click)="selectAvailability('unavailable')"
-                    class="flex flex-col items-center gap-1.5 px-4 py-3 rounded-xl border text-sm font-semibold transition"
-                    [ngClass]="availability() === 'unavailable'
-                      ? 'bg-red-600 border-red-600 text-white shadow-md'
-                      : 'bg-white border-gray-200 text-gray-600 hover:bg-red-50 hover:border-red-300'">
-                    <i class="fas fa-ban text-base"></i>
-                    Unavailable
-                </button>
-            </div>
-
-            <p class="text-xs text-gray-500" *ngIf="availability() === 'custom'">
-                You can add one or more time slots for this date.
-            </p>
-
-            <p class="text-xs text-red-600" *ngIf="availability() === 'unavailable'">
-                This date will be fully blocked.
-            </p>
-        </div>
-
-        <!-- Form -->
-        <form *ngIf="availability" [formGroup]="form" class="space-y-6 border-t pt-6">
-
-            <!-- Date -->
-            <div class="space-y-1.5">
-                <label class="text-xs font-bold uppercase tracking-wider text-gray-500">
-                    Date
+        <!-- Scrollable Body -->
+        <div class="flex-1 overflow-y-auto p-4 space-y-4">
+            <!-- Availability -->
+            <div class="space-y-2.5">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Availability
                 </label>
 
-                <input type="date" [min]="today" formControlName="date" class="input-field w-full">
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" (click)="selectAvailability('custom')"
+                        class="min-h-[88px] flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border text-center whitespace-nowrap text-xs sm:text-sm font-semibold transition-colors"
+                        [ngClass]="availability() === 'custom'
+                          ? 'bg-green-700 border-green-700 text-white shadow-sm'
+                          : 'bg-white border-slate-200 text-slate-600 hover:bg-green-50 hover:border-green-300'">
+                        <i class="fas fa-clock text-base"></i>
+                        <span>Custom hours</span>
+                    </button>
 
-                <p class="text-xs text-gray-400" *ngIf="!form.get('date')?.value">
-                    Pick a future date
+                    <button type="button" (click)="selectAvailability('unavailable')"
+                        class="min-h-[88px] flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border text-center whitespace-nowrap text-xs sm:text-sm font-semibold transition-colors"
+                        [ngClass]="availability() === 'unavailable'
+                          ? 'bg-red-600 border-red-600 text-white shadow-sm'
+                          : 'bg-white border-slate-200 text-slate-600 hover:bg-red-50 hover:border-red-300'">
+                        <i class="fas fa-ban text-base"></i>
+                        <span>Unavailable</span>
+                    </button>
+                </div>
+
+                <p class="text-xs text-slate-500" *ngIf="availability() === 'custom'">
+                    You can add one or more time slots for this date.
                 </p>
-                <p class="error-inline" *ngIf="form.get('date')?.value && dateError">
-                    <i class="fas fa-circle-exclamation mr-1"></i>{{ dateError }}
+
+                <p class="text-xs text-red-600" *ngIf="availability() === 'unavailable'">
+                    This date will be fully blocked.
                 </p>
             </div>
 
-            <!-- Time Ranges -->
-            <div *ngIf="availability() === 'custom'" class="space-y-5">
+            <!-- Form -->
+            <form *ngIf="availability" [formGroup]="form" class="space-y-4 border-t border-slate-100 pt-4">
 
-                <!-- Time Builder -->
-                <div [formGroup]="slotDraftForm" class="space-y-1.5">
-                    <label class="text-xs font-bold uppercase tracking-wider text-gray-500">
-                        Time slot
+                <!-- Date -->
+                <div class="space-y-1.5">
+                    <label for="overrideDate" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        Date
                     </label>
 
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <input type="time" formControlName="from" class="time-input !px-3 !py-2 flex-1 min-w-28">
-                        <span class="text-gray-400 text-sm">→</span>
-                        <input type="time" formControlName="to" class="time-input !px-3 !py-2 flex-1 min-w-28">
+                    <input id="overrideDate" type="date" [min]="today" formControlName="date"
+                        class="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 tabular-nums focus:outline-none focus:border-green-600 focus:ring-2 focus:ring-green-600/20">
 
-                        <button type="button" (click)="addDraftSlot()" [disabled]="addSlotDisabled"
-                            class="btn-primary !px-4 !py-2 text-sm">
-                            Add
-                        </button>
-                    </div>
-
-                    <p class="error-inline" *ngIf="slotDraftError">
-                        <i class="fas fa-circle-exclamation mr-1"></i>{{ slotDraftError }}
+                    <p class="text-xs text-slate-400" *ngIf="!form.get('date')?.value">
+                        Pick a future date
+                    </p>
+                    <p class="error-inline" *ngIf="form.get('date')?.value && dateError">
+                        <i class="fas fa-circle-exclamation mr-1"></i>{{ dateError }}
                     </p>
                 </div>
 
-                <!-- Empty State -->
-                <p *ngIf="timeRanges.length === 0" class="text-xs text-gray-400">
-                    No time slots added yet.
-                </p>
+                <!-- Time Ranges -->
+                <div *ngIf="availability() === 'custom'" class="space-y-3">
 
-                <!-- Error: custom requires slots -->
-                <p class="error-inline" *ngIf="timeRanges.length === 0">
-                    <i class="fas fa-circle-exclamation mr-1"></i>At least one time slot is required
-                </p>
+                    <!-- Time Builder -->
+                    <div [formGroup]="slotDraftForm" class="space-y-2.5">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+                            Time slot
+                        </label>
 
-                <!-- Slot chips -->
-                <ul *ngIf="timeRanges.length" formArrayName="timeRanges" class="flex flex-wrap gap-1.5">
-                    <li *ngFor="let group of timeRanges.controls; let i = index" [formGroupName]="i"
-                        class="chip gap-1.5">
-                        <span class="font-medium text-gray-700">
-                            {{ group.value.from }} – {{ group.value.to }}
-                        </span>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="overrideFrom" class="sr-only">From</label>
+                                <input id="overrideFrom" type="time" formControlName="from"
+                                    class="w-full h-11 px-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 tabular-nums focus:outline-none focus:border-green-600 focus:ring-2 focus:ring-green-600/20">
+                            </div>
+                            <div>
+                                <label for="overrideTo" class="sr-only">To</label>
+                                <input id="overrideTo" type="time" formControlName="to"
+                                    class="w-full h-11 px-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 tabular-nums focus:outline-none focus:border-green-600 focus:ring-2 focus:ring-green-600/20">
+                            </div>
+                        </div>
 
-                        <button type="button" (click)="removeTimeRange(i)"
-                            class="text-gray-400 hover:text-red-500 text-base leading-none transition">
-                            &times;
+                        <button type="button" (click)="addDraftSlot()" [disabled]="addSlotDisabled"
+                            class="w-full h-10 rounded-xl border border-green-200 bg-green-50/70 hover:bg-green-100 text-green-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-45 disabled:cursor-not-allowed">
+                            <i class="fas fa-plus text-[10px]"></i>
+                            <span>Add Time Slot</span>
                         </button>
-                    </li>
-                </ul>
-            </div>
 
-            <!-- Reason -->
-            <div class="space-y-1.5">
-                <label class="text-xs font-bold uppercase tracking-wider text-gray-500">
-                    Reason <span class="text-gray-400 font-normal">(Optional)</span>
-                </label>
+                        <p class="error-inline" *ngIf="slotDraftError">
+                            <i class="fas fa-circle-exclamation mr-1"></i>{{ slotDraftError }}
+                        </p>
+                    </div>
 
-                <input type="text" formControlName="reason" placeholder="e.g. Doctor appointment"
-                    class="input-field w-full">
+                    <!-- Error: custom requires slots (only after interaction/submit) -->
+                    <p class="error-inline"
+                        *ngIf="timeRanges.length === 0 && (slotAttempted || slotDraftForm.touched || slotDraftForm.dirty)">
+                        <i class="fas fa-circle-exclamation mr-1"></i>At least one time slot is required
+                    </p>
 
-                <p class="error-inline" *ngIf="reasonError">
-                    <i class="fas fa-circle-exclamation mr-1"></i>{{ reasonError }}
-                </p>
-            </div>
-        </form>
+                    <!-- Slot chips -->
+                    <ul *ngIf="timeRanges.length" formArrayName="timeRanges" class="flex flex-wrap gap-1.5">
+                        <li *ngFor="let group of timeRanges.controls; let i = index" [formGroupName]="i"
+                            class="chip gap-1.5 tabular-nums">
+                            <span class="font-medium text-slate-700">
+                                {{ group.value.from }} – {{ group.value.to }}
+                            </span>
 
-        <!-- Footer -->
-        <div class="flex justify-end gap-3 pt-6 mt-6 border-t">
-            <button type="button" (click)="closeModal()" class="btn-secondary">
+                            <button type="button" (click)="removeTimeRange(i)"
+                                class="text-slate-400 hover:text-red-500 text-base leading-none transition">
+                                &times;
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Reason -->
+                <div class="space-y-1.5">
+                    <label for="overrideReason" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        Reason <span class="text-slate-400 font-normal">(Optional)</span>
+                    </label>
+
+                    <input id="overrideReason" type="text" formControlName="reason" placeholder="e.g. Doctor appointment"
+                        class="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-green-600 focus:ring-2 focus:ring-green-600/20">
+
+                    <p class="error-inline" *ngIf="reasonError">
+                        <i class="fas fa-circle-exclamation mr-1"></i>{{ reasonError }}
+                    </p>
+                </div>
+            </form>
+        </div>
+
+        <!-- Pinned Footer -->
+        <div class="grid grid-cols-2 gap-3 px-4 py-3.5 border-t border-slate-100 bg-slate-50 shrink-0">
+            <button type="button" (click)="closeModal()"
+                class="h-11 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 whitespace-nowrap transition-colors">
                 Cancel
             </button>
 
-            <button type="button" (click)="saveChanges()" [disabled]="saveDisabled || isSaving()" class="btn-primary">
-                Save Changes
+            <button type="button" (click)="saveChanges()" [disabled]="saveDisabled || isSaving()"
+                class="h-11 px-4 rounded-xl bg-green-700 hover:bg-green-800 text-sm font-semibold text-white shadow-sm whitespace-nowrap transition-colors disabled:opacity-45 disabled:cursor-not-allowed">
+                {{ isSaving() ? 'Saving...' : 'Save Override' }}
             </button>
         </div>
 

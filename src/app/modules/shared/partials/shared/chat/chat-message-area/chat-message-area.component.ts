@@ -7,7 +7,7 @@ import { Store } from "@ngrx/store";
 import { IChat, IMessage, ISendMessage } from "../../../../../../core/models/chat.model";
 import { selectHasMoreMessages, selectIsLoadingMessages, selectMessagesError, selectNextCursor, selectSelectedChat, selectSelectedChatsMessage } from "../../../../../../store/chat/chat.selector";
 import { UserType } from "../../../../models/user.model";
-import { selectAuthUserId } from "../../../../../../store/auth/auth.selector";
+import { selectAuthUserId, selectAuthUserType } from "../../../../../../store/auth/auth.selector";
 import { chatActions } from "../../../../../../store/chat/chat.action";
 import { VideoCallService } from "../../../../../../core/services/video-call.service";
 import { BookingService } from "../../../../../../core/services/booking.service";
@@ -57,9 +57,57 @@ export class ChatMessageComponent implements OnInit, AfterViewInit, OnDestroy {
   receiverId!: string;
   receiverType: UserType = 'customer';
   readonly receiverOnline = signal<boolean | null>(null);
+  readonly role = signal<string>('provider');
   textMessage: string = '';
 
+  get theme() {
+    if (this.role() === 'customer') {
+      return {
+        outgoingBubble: 'bg-indigo-600 text-white rounded-br-sm',
+        sendBtn: 'bg-indigo-600 hover:bg-indigo-700 text-white',
+        inputFocus: 'focus:border-indigo-500 focus:ring-indigo-500/20',
+        videoHover: 'hover:bg-indigo-50 hover:text-indigo-600',
+        spinnerColor: 'text-indigo-600',
+      };
+    }
+    return {
+      outgoingBubble: 'bg-green-700 text-white rounded-br-sm',
+      sendBtn: 'bg-green-700 hover:bg-green-800 text-white',
+      inputFocus: 'focus:border-green-600 focus:ring-green-600/20',
+      videoHover: 'hover:bg-green-50 hover:text-green-700',
+      spinnerColor: 'text-green-700',
+    };
+  }
+
+  shouldShowDateDivider(messages: IMessage[], index: number): boolean {
+    if (index === 0) return true;
+    const prev = new Date(messages[index - 1].createdAt).toDateString();
+    const curr = new Date(messages[index].createdAt).toDateString();
+    return prev !== curr;
+  }
+
+  formatDateDivider(date: Date | string): string {
+    const d = new Date(date);
+    const today = new Date();
+    const yesterday = new Date();
+    yesterday.setDate(today.getDate() - 1);
+
+    if (d.toDateString() === today.toDateString()) return 'Today';
+    if (d.toDateString() === yesterday.toDateString()) return 'Yesterday';
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
+  isConsecutiveSameSender(messages: IMessage[], index: number): boolean {
+    if (index === 0 || this.shouldShowDateDivider(messages, index)) return false;
+    return messages[index].senderId === messages[index - 1].senderId;
+  }
+
   ngOnInit(): void {
+    this._store.select(selectAuthUserType).pipe(take(1)).subscribe((type) => {
+      if (type === 'customer' || type === 'provider') {
+        this.role.set(type);
+      }
+    });
     this.isLoadingMessages$ = this._store.select(selectIsLoadingMessages);
     this.messagesError$ = this._store.select(selectMessagesError);
 

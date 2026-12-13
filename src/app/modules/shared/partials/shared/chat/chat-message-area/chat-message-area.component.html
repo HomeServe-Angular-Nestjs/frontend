@@ -4,30 +4,30 @@
     <ng-container *ngIf="(isLoadingMessages$ | async) && !(messages$ | async)?.length; else errorCheck">
         <div class="flex min-h-0 flex-1 flex-col overflow-hidden bg-white">
             <!-- Header skeleton -->
-            <div class="flex shrink-0 items-center justify-between border-b bg-white px-3 py-2 sm:px-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-full bg-gray-200 animate-pulse"></div>
+            <div class="flex shrink-0 items-center justify-between border-b border-slate-100 bg-white px-3 py-2.5 sm:px-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-full bg-slate-200 animate-pulse"></div>
                     <div class="space-y-1.5">
-                        <div class="h-3 w-28 bg-gray-200 animate-pulse rounded"></div>
-                        <div class="h-2 w-12 bg-gray-200 animate-pulse rounded"></div>
+                        <div class="h-3 w-28 bg-slate-200 animate-pulse rounded"></div>
+                        <div class="h-2 w-12 bg-slate-200 animate-pulse rounded"></div>
                     </div>
                 </div>
-                <div class="w-6 h-6 bg-gray-200 animate-pulse rounded-full"></div>
+                <div class="w-9 h-9 bg-slate-200 animate-pulse rounded-xl"></div>
             </div>
 
             <!-- Message bubbles skeleton -->
-            <div class="min-h-0 flex-1 space-y-4 overflow-hidden bg-white px-3 py-3 sm:px-6 sm:py-4">
+            <div class="min-h-0 flex-1 space-y-3 overflow-hidden bg-white px-3 py-3 sm:px-6 sm:py-4">
                 <div class="flex justify-start">
-                    <div class="h-10 w-2/3 bg-gray-200 animate-pulse rounded-lg rounded-bl-none"></div>
+                    <div class="h-10 w-2/3 bg-slate-200 animate-pulse rounded-2xl rounded-bl-sm"></div>
                 </div>
                 <div class="flex justify-end">
-                    <div class="h-10 w-1/2 bg-blue-100 animate-pulse rounded-lg rounded-br-none"></div>
+                    <div class="h-10 w-1/2 bg-slate-200 animate-pulse rounded-2xl rounded-br-sm"></div>
                 </div>
                 <div class="flex justify-start">
-                    <div class="h-10 w-3/5 bg-gray-200 animate-pulse rounded-lg rounded-bl-none"></div>
+                    <div class="h-10 w-3/5 bg-slate-200 animate-pulse rounded-2xl rounded-bl-sm"></div>
                 </div>
                 <div class="flex justify-end">
-                    <div class="h-10 w-2/5 bg-blue-100 animate-pulse rounded-lg rounded-br-none"></div>
+                    <div class="h-10 w-2/5 bg-slate-200 animate-pulse rounded-2xl rounded-br-sm"></div>
                 </div>
             </div>
         </div>
@@ -41,15 +41,15 @@
                     <div class="w-16 h-16 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mb-4">
                         <i class="fas fa-exclamation-circle text-2xl"></i>
                     </div>
-                    <h3 class="text-lg font-semibold text-gray-900 mb-2">
+                    <h3 class="text-lg font-semibold text-slate-900 mb-2">
                         {{ (error.code === 'NO_ACTIVE_BOOKINGS') ? 'Access Restricted' : 'Connection Error' }}
                     </h3>
-                    <p class="text-sm text-gray-500 max-w-xs mx-auto mb-6">
+                    <p class="text-sm text-slate-500 max-w-xs mx-auto mb-6">
                         {{ error?.message || 'We encountered an issue while loading your messages.' }}
                     </p>
-                    <button
-                        (click)="tryAgain()"
-                        class="px-6 py-2 bg-blue-600 text-white rounded-full text-sm font-medium hover:bg-blue-700 transition-colors">
+                    <button type="button" (click)="tryAgain()"
+                        [ngClass]="theme.sendBtn"
+                        class="px-6 py-2 rounded-full text-sm font-medium transition-colors">
                         Try Again
                     </button>
                 </div>
@@ -61,44 +61,45 @@
         <div class="flex flex-col flex-1 min-h-0 overflow-hidden bg-white">
 
             <!-- ================= CHAT HEADER ================= -->
-            <div class="flex shrink-0 items-center justify-between border-b bg-white px-3 py-2 sm:px-4">
+            <div class="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 bg-white px-3 py-2.5 sm:px-4">
                 <ng-container *ngIf="chat.receiver as receiver">
 
                     <!-- User Info -->
-                    <div class="flex min-w-0 flex-1 items-center gap-2">
+                    <div class="flex min-w-0 flex-1 items-center gap-2.5">
                         <!-- Back (mobile) -->
-                        <button aria-label="Back to chats" (click)="goBackToList()"
-                            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-800 lg:hidden">
-                            <i class="fas fa-arrow-left"></i>
+                        <button type="button" aria-label="Back to chats" (click)="goBackToList()"
+                            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 lg:hidden">
+                            <i class="fas fa-arrow-left text-sm"></i>
                         </button>
 
                         <!-- Toggle chat list (desktop) -->
-                        <button aria-label="Toggle chat list" (click)="toggleChatList()"
-                            class="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-800 lg:flex">
-                            <i class="fas fa-bars"></i>
+                        <button type="button" aria-label="Toggle chat list" (click)="toggleChatList()"
+                            class="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 lg:flex">
+                            <i class="fas fa-bars text-sm"></i>
                         </button>
 
                         <img [src]="receiver.avatar || 'assets/images/profile_placeholder.jpg'"
                             (error)="onImgError($event)" alt="User avatar" referrerpolicy="no-referrer"
-                            class="w-9 h-9 rounded-full object-cover border border-blue-100 shrink-0" />
+                            class="w-9 h-9 rounded-full object-cover border border-slate-100 shrink-0" />
 
                         <div class="min-w-0">
-                            <h2 class="text-sm font-semibold text-gray-800 leading-tight truncate">
+                            <h2 class="text-sm font-semibold text-slate-900 leading-tight truncate">
                                 {{ receiver.name }}
                             </h2>
                             <p class="mt-0.5 flex items-center gap-1.5 text-[11px] leading-tight"
-                                [ngClass]="receiverOnline() ? 'text-emerald-600' : 'text-gray-500'">
+                                [ngClass]="receiverOnline() ? 'text-green-600' : 'text-slate-500'">
                                 <span class="h-1.5 w-1.5 rounded-full"
-                                    [ngClass]="receiverOnline() ? 'bg-emerald-500' : 'bg-gray-400'"></span>
+                                    [ngClass]="receiverOnline() ? 'bg-green-500' : 'bg-slate-400'"></span>
                                 {{ receiverOnline() === null ? 'Checking status...' : (receiverOnline() ? 'Online' : 'Offline') }}
                             </p>
                         </div>
                     </div>
 
                     <!-- Actions -->
-                    <div class="flex shrink-0 items-center gap-2 text-gray-400 sm:gap-4">
+                    <div class="flex shrink-0 items-center">
                         <button type="button" aria-label="Video Call" (click)="startVideoCall()"
-                            class="inline-flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-blue-50 hover:text-blue-600">
+                            [ngClass]="theme.videoHover"
+                            class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 transition-colors">
                             <i class="fas fa-video text-sm"></i>
                         </button>
                     </div>
@@ -108,33 +109,42 @@
 
             <!-- ================= MESSAGES SCROLL AREA ================= -->
             <div #messageScrollBox
-                class="relative min-h-0 flex-1 space-y-4 overflow-y-auto bg-white px-3 py-3 sm:px-6 sm:py-4"
+                class="relative min-h-0 flex-1 overflow-y-auto bg-white px-3 py-3 sm:px-6 sm:py-4"
                 (scroll)="onScroll()">
                 <ng-container *ngIf="(messages$ | async) as messages">
                     <div *ngIf="(isLoadingMessages$ | async) && messages.length > 0"
-                        class="sticky top-0 z-10 flex justify-center" role="status" aria-live="polite">
-                        <span class="inline-flex items-center gap-2 rounded-full bg-white/95 px-3 py-1 text-xs text-gray-500 shadow-sm">
-                            <i class="fas fa-spinner fa-spin text-indigo-500" aria-hidden="true"></i>
+                        class="sticky top-0 z-10 flex justify-center mb-2" role="status" aria-live="polite">
+                        <span class="inline-flex items-center gap-2 rounded-full bg-white/95 px-3 py-1 text-xs text-slate-500 shadow-sm border border-slate-100">
+                            <i class="fas fa-spinner fa-spin" [ngClass]="theme.spinnerColor" aria-hidden="true"></i>
                             Loading earlier messages
                         </span>
                     </div>
 
                     <!-- ================= MESSAGE LIST ================= -->
-                    <ng-container *ngFor="let message of messages">
+                    <ng-container *ngFor="let message of messages; let i = index">
 
-                        <div class="flex" [attr.data-message-id]="message.id" [ngClass]="{
-                            'justify-end': message.senderId === currentUserId,
-                            'justify-start': message.senderId !== currentUserId
-                          }">
-                            <div class="max-w-[85%] break-words rounded-lg p-3 text-sm sm:max-w-[70%]" [ngClass]="{
-                              'bg-blue-600 text-white rounded-br-none':
-                                message.senderId === currentUserId,
-                              'bg-gray-100 text-gray-900 rounded-bl-none':
-                                message.senderId !== currentUserId,
-                              'opacity-60': message.isPending
+                        <!-- Date Divider -->
+                        <div *ngIf="shouldShowDateDivider(messages, i)" class="flex justify-center my-3">
+                            <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-[11px] font-medium text-slate-500 tabular-nums">
+                                {{ formatDateDivider(message.createdAt) }}
+                            </span>
+                        </div>
+
+                        <div class="flex"
+                            [attr.data-message-id]="message.id"
+                            [ngClass]="{
+                                'justify-end': message.senderId === currentUserId,
+                                'justify-start': message.senderId !== currentUserId,
+                                'mt-1': isConsecutiveSameSender(messages, i),
+                                'mt-2.5': i > 0 && !isConsecutiveSameSender(messages, i) && !shouldShowDateDivider(messages, i)
                             }">
-                                <p>{{ message.content }}</p>
-                                <div class="text-xs opacity-70 mt-1 flex items-center justify-end gap-1">
+                            <div class="max-w-[78%] sm:max-w-[70%] break-words rounded-2xl px-3.5 py-2 text-sm"
+                                [ngClass]="[
+                                    message.senderId === currentUserId ? theme.outgoingBubble : 'bg-slate-100 text-slate-900 rounded-bl-sm',
+                                    message.isPending ? 'opacity-60' : ''
+                                ]">
+                                <p class="leading-snug">{{ message.content }}</p>
+                                <div class="mt-1 flex items-center justify-end gap-1 text-[10px] tabular-nums opacity-75">
                                     <i *ngIf="message.isPending" class="fas fa-clock" aria-hidden="true"></i>
                                     <span>{{ message.createdAt | date: 'shortTime' }}</span>
                                 </div>
@@ -145,10 +155,10 @@
 
                     <!-- ================= NO MESSAGES CONTENT ================= -->
                     <div *ngIf="messages.length === 0"
-                        class="flex min-h-full flex-col items-center justify-center bg-white px-3 text-center text-gray-400">
+                        class="flex min-h-full flex-col items-center justify-center bg-white px-3 text-center text-slate-400">
                         <i class="fas fa-envelope-open-text text-5xl mb-4"></i>
-                        <p class="text-lg font-medium">No messages yet</p>
-                        <p class="text-sm text-gray-500 mt-2">
+                        <p class="text-lg font-medium text-slate-700">No messages yet</p>
+                        <p class="text-sm text-slate-500 mt-1">
                             Start the conversation by sending a message!
                         </p>
                     </div>
@@ -157,14 +167,17 @@
             </div>
 
             <!-- ================= MESSAGE INPUT ================= -->
-            <div class="flex shrink-0 items-center gap-2 border-t bg-white px-3 py-2 sm:gap-3 sm:px-4 sm:py-3">
+            <div class="flex shrink-0 items-center gap-2 border-t border-slate-100 bg-white px-3 py-2 sm:gap-3 sm:px-4 sm:py-2.5">
                 <input type="text" placeholder="Type a message..." [(ngModel)]="textMessage"
                     (keydown.enter)="sendMessage()"
-                    class="min-w-0 flex-1 rounded-full border border-gray-200 px-4 py-2 text-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100" />
+                    [ngClass]="theme.inputFocus"
+                    class="min-w-0 flex-1 min-h-[42px] rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 transition-all" />
 
                 <button type="button" aria-label="Send message" (click)="sendMessage()"
-                    class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-indigo-600 transition hover:bg-indigo-50">
-                    <i class="fas fa-paper-plane"></i>
+                    [disabled]="!textMessage.trim()"
+                    [ngClass]="theme.sendBtn"
+                    class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all disabled:opacity-40 disabled:cursor-not-allowed">
+                    <i class="fas fa-paper-plane text-sm"></i>
                 </button>
             </div>
 
@@ -174,10 +187,10 @@
 
 <!-- ================= NO CHAT SELECTED ================= -->
 <ng-template #noChatSelected>
-    <div class="flex flex-col items-center justify-center h-full bg-gray-50 text-gray-400">
+    <div class="flex flex-col items-center justify-center h-full bg-slate-50 text-slate-400">
         <i class="fas fa-comments text-6xl mb-4"></i>
-        <p class="text-lg font-medium">No chat selected yet</p>
-        <p class="text-sm text-gray-500 mt-2">
+        <p class="text-lg font-medium text-slate-700">No chat selected yet</p>
+        <p class="text-sm text-slate-500 mt-1">
             Pick a conversation from the list to start messaging.
         </p>
     </div>

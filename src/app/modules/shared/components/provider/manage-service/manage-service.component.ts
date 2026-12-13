@@ -13,7 +13,7 @@ import { ConfirmDialogComponent } from '../../../partials/shared/confirm-dialog-
 import { LoadingCircleAnimationComponent } from "../../../partials/shared/loading-Animations/loading-circle/loading-circle.component";
 import { SharedDataService } from '../../../../../core/services/public/shared-data.service';
 import { ProviderServiceFilterComponent } from './service-filter/service-filter.component';
-import { IServiceFilter } from '../../../../../core/models/offeredService.model';
+import { IServiceFilter, StatusToggleType } from '../../../../../core/models/offeredService.model';
 import { SortEnum } from '../../../../../core/enums/enums';
 import { IPagination } from '../../../../../core/models/booking.model';
 import { ProviderPaginationComponent } from "../../../partials/sections/provider/pagination/provider-pagination.component";
@@ -285,6 +285,13 @@ export class ProviderManageServiceComponent implements OnInit, OnDestroy {
     this._loadServices();
   }
 
+  setStatusFilter(status: StatusToggleType) {
+    if (this.activeFilters().status === status) return;
+    this.activeFilters.update(prev => ({ ...prev, status }));
+    this.pagination.update(prev => ({ ...prev, page: 1 }));
+    this._loadServices();
+  }
+
   onSubmit() {
     this.imageError.set(null);
     if (this.serviceForm.invalid) {
@@ -374,6 +381,9 @@ export class ProviderManageServiceComponent implements OnInit, OnDestroy {
   }
 
   private _updateStats() {
+    if (this.activeFilters().status !== 'all' || this.activeFilters().search) {
+      return;
+    }
     const s = this.services();
     const active = s.filter(x => x.isActive).length;
     this.stats.set({

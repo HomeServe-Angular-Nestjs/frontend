@@ -6,13 +6,13 @@ import { CommonModule } from '@angular/common';
     standalone: true,
     imports: [CommonModule],
     template: `
-        <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
-            <div>
-                <p *ngIf="eyebrow" class="mb-1 text-xs font-semibold uppercase tracking-wider text-emerald-700">
+        <div class="mb-3 md:mb-5 flex flex-wrap items-end justify-between gap-2 md:gap-4">
+            <div class="min-w-0">
+                <p *ngIf="eyebrow" class="mb-0.5 text-[11px] md:text-xs font-semibold uppercase tracking-wider text-emerald-700">
                     {{ eyebrow }}
                 </p>
-                <h2 class="text-xl font-semibold text-slate-900">{{ title }}</h2>
-                <p *ngIf="subtitle" class="mt-1 text-sm text-slate-500">{{ subtitle }}</p>
+                <h2 class="text-base md:text-xl font-bold text-slate-900">{{ title }}</h2>
+                <p *ngIf="subtitle" class="hidden md:block mt-1 text-sm text-slate-500">{{ subtitle }}</p>
             </div>
             <div class="shrink-0">
                 <ng-content></ng-content>

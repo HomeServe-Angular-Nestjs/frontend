@@ -5,6 +5,7 @@ import { Store } from '@ngrx/store';
 import { distinctUntilChanged, Subject, takeUntil } from 'rxjs';
 import { ProviderSidebarComponent } from '../../../shared/partials/sections/provider/sidebar/provider-sidebar.component';
 import { ProviderHeaderComponent } from "../../../shared/partials/sections/provider/header/provider-header.component";
+import { ProviderMobileBottomNavComponent } from "../../../shared/partials/sections/provider/mobile-bottom-nav/mobile-bottom-nav.component";
 
 import { ChatSocketService } from '../../../../core/services/socket-service/chat.service';
 import { selectCheckStatus } from '../../../../store/auth/auth.selector';
@@ -18,7 +19,7 @@ import { NotificationSocketService } from '../../../../core/services/socket-serv
   selector: 'app-provider-layout',
   templateUrl: './provider-layout.component.html',
   styleUrl: './provider-layout.component.scss',
-  imports: [CommonModule, ProviderSidebarComponent, RouterOutlet, ProviderHeaderComponent],
+  imports: [CommonModule, ProviderSidebarComponent, RouterOutlet, ProviderHeaderComponent, ProviderMobileBottomNavComponent],
 
 
   providers: [PaymentService, RazorpayWrapperService],

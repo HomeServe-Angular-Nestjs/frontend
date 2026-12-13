@@ -1,0 +1,14 @@
+<nav aria-label="Mobile navigation"
+  class="fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-md md:hidden">
+  <div class="grid h-16" [style.grid-template-columns]="'repeat(' + items.length + ', minmax(0, 1fr))'">
+    <a *ngFor="let item of items" [routerLink]="item.route" #rla="routerLinkActive"
+      routerLinkActive="text-green-700 font-semibold" [routerLinkActiveOptions]="{ exact: !!item.exact }"
+      class="flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-slate-500 transition-colors hover:text-green-700">
+      <span class="flex items-center justify-center w-10 h-6 rounded-full transition-colors"
+        [ngClass]="rla.isActive ? 'bg-green-50 text-green-700' : ''">
+        <i [class]="item.icon + ' text-sm'"></i>
+      </span>
+      <span>{{ item.label }}</span>
+    </a>
+  </div>
+</nav>

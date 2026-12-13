@@ -16,11 +16,11 @@ import { ANALYTICS_COLORS } from '../../analytics/analytics.tokens';
         <app-analytics-chart-card
             title="Underperforming Areas"
             subtitle="Spot areas where revenue has declined compared to last month"
-            [height]="'large'"
+            [height]="'medium'"
             [hasData]="underperformingData.length > 0"
             emptyTitle="No underperforming areas"
             emptyMessage="Declining areas will appear here when identified.">
-            <div echarts [options]="chartOption" class="h-full w-full"></div>
+            <div echarts [options]="chartOption" [autoResize]="true" class="h-full w-full min-w-0"></div>
         </app-analytics-chart-card>
     `,
 })
@@ -44,6 +44,7 @@ export class UnderperformingAreasComponent {
         return {
             tooltip: {
                 trigger: 'axis',
+                confine: true,
                 axisPointer: { type: 'shadow' },
                 formatter: (params: any) => {
                     const idx = params[0].dataIndex;
@@ -57,12 +58,15 @@ export class UnderperformingAreasComponent {
                 textStyle: { color: '#fff', fontSize: 12 },
                 padding: [4, 8]
             },
-            grid: { left: 120, right: 20, top: 50, bottom: 50 },
+            grid: { left: 8, right: 54, top: 12, bottom: 28, containLabel: true },
             xAxis: {
                 type: 'value',
                 name: '% Change',
+                nameLocation: 'middle',
+                nameGap: 20,
+                nameTextStyle: { fontSize: 10, color: ANALYTICS_COLORS.text },
                 axisLine: { lineStyle: { color: ANALYTICS_COLORS.axis } },
-                axisLabel: { color: ANALYTICS_COLORS.text, fontWeight: 500 },
+                axisLabel: { color: ANALYTICS_COLORS.text, fontWeight: 500, fontSize: 10, hideOverlap: true },
                 splitLine: { lineStyle: { type: 'dashed', color: ANALYTICS_COLORS.grid } }
             },
             yAxis: {
@@ -73,6 +77,9 @@ export class UnderperformingAreasComponent {
                 axisLabel: {
                     color: ANALYTICS_COLORS.text,
                     fontWeight: 500,
+                    fontSize: 11,
+                    width: 85,
+                    overflow: 'truncate',
                     formatter: (value: string) => value.split(',')[3] ?? value
                 }
             },
@@ -80,7 +87,7 @@ export class UnderperformingAreasComponent {
                 {
                     type: 'bar',
                     data: changes,
-                    barWidth: 30,
+                    barWidth: 18,
                     label: {
                         show: true,
                         position: 'right',

@@ -6,9 +6,9 @@ export interface ILoginConfig {
     subtitle: string;
     backgroundImage: string;
     logoColor: string;
-    socialAuth?: {
-        google?: boolean;
-        facebook?: boolean;
+    socialAuth: {
+        google: boolean;
+        facebook: boolean;
     };
     trustIndicators: {
         icon: string;

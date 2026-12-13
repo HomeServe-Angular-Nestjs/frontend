@@ -1,4 +1,4 @@
-<div class="animate-pulse space-y-6" aria-busy="true" aria-label="Loading dashboard">
+<div class="animate-pulse space-y-4 sm:space-y-6" aria-busy="true" aria-label="Loading dashboard">
     <!-- Header -->
     <div class="space-y-2">
         <div class="h-8 w-64 rounded-md bg-slate-200"></div>
@@ -6,11 +6,13 @@
     </div>
 
     <!-- KPI cards -->
-    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
-        <div *ngFor="let k of kpis" class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
-            <div class="mb-4 h-11 w-11 rounded-xl bg-slate-200"></div>
-            <div class="mb-3 h-3 w-24 rounded bg-slate-200"></div>
-            <div class="h-8 w-28 rounded bg-slate-200"></div>
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:gap-6 xl:grid-cols-4">
+        <div *ngFor="let k of kpis" class="rounded-xl sm:rounded-2xl bg-white p-3.5 sm:p-5 border border-slate-200/80 shadow-sm">
+            <div class="mb-3 flex items-center gap-2.5">
+                <div class="h-8 w-8 sm:h-9 sm:w-9 rounded-lg bg-slate-200"></div>
+                <div class="h-3 w-20 rounded bg-slate-200"></div>
+            </div>
+            <div class="h-7 w-24 rounded bg-slate-200"></div>
         </div>
     </div>
 

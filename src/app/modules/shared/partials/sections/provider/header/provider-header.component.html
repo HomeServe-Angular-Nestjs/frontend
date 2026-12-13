@@ -1,50 +1,100 @@
-<header class="bg-white shadow-md sticky top-0 z-10">
-  <div class="w-full mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex justify-between items-center h-16">
-      <!-- Left Side - Page Title -->
-      <div class="flex items-center">
-        <h1 class="text-lg font-semibold text-gray-800">
-          {{ providerHeader$ | async }}
+<header class="bg-white sticky top-0 z-10">
+  <div class="w-full mx-auto px-4 sm:px-6">
+    <div class="flex justify-between items-center h-14 sm:h-16 gap-3">
+      <!-- Left Side - Menu Trigger (Mobile) + Page Title -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" (click)="onMenuClick()" aria-label="Open navigation menu"
+          class="md:hidden inline-flex items-center justify-center h-9 w-9 -ml-1.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-green-600">
+          <i class="fas fa-bars text-base" aria-hidden="true"></i>
+        </button>
+        <h1 class="text-base sm:text-lg font-semibold text-slate-900 truncate">
+          <ng-container *ngIf="(providerHeader$ | async) as headerTitle">
+            <span class="md:hidden">{{ getMobileTitle(headerTitle) }}</span>
+            <span class="hidden md:inline">{{ headerTitle }}</span>
+          </ng-container>
         </h1>
       </div>
 
-      <!-- Right Side - Quick Actions -->
-      <div class="flex items-center gap-4">
-        <a [routerLink]="['subscriptions']" class="p-2 text-green-600 hover:text-green-700" aria-label="Subscriptions">
-          <i class="fa-brands fa-square-web-awesome-stroke text-2xl"></i>
-        </a>
+      <!-- Right Side - Search + Notifications -->
+      <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <!-- Mobile Search Trigger -->
+        <button type="button" (click)="toggleMobileSearch()" aria-label="Toggle search"
+          class="md:hidden inline-flex items-center justify-center h-9 w-9 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-green-600">
+          <i class="fas" [ngClass]="mobileSearchOpen ? 'fa-times' : 'fa-search'" aria-hidden="true"></i>
+        </button>
 
-        <!-- Search -->
-        <div class="relative">
+        <!-- Desktop/Tablet Search -->
+        <div class="hidden md:block relative">
           <label for="searchInput" class="sr-only">Search</label>
           <input id="searchInput" type="text" placeholder="Search pages..." aria-label="Search" autocomplete="off"
-            [formControl]="searchControl" (focus)="onSearchFocus()" (input)="onSearchInput()" (keydown)="onSearchKeydown($event)"
-            class="w-64 px-4 py-2 text-sm text-gray-700 bg-gray-50 rounded-md border border-gray-200 focus:outline-none focus:border-[#16A34A]" />
-          <i class="fas fa-search absolute right-3 top-2.5 text-gray-400" aria-hidden="true"></i>
+            [formControl]="searchControl" (focus)="onSearchFocus()" (input)="onSearchInput()"
+            (keydown)="onSearchKeydown($event)"
+            class="w-64 lg:w-72 pl-4 pr-10 py-2 text-sm text-slate-700 bg-slate-50 rounded-lg border border-slate-200 transition-colors focus:outline-none focus:bg-white focus:border-green-600 focus:ring-2 focus:ring-green-600/20" />
+          <i class="fas fa-search absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"
+            aria-hidden="true"></i>
 
           <!-- Click-away backdrop -->
-          <div *ngIf="searchOpen && filteredResults.length > 0"
+          <div *ngIf="searchOpen && !mobileSearchOpen && filteredResults.length > 0"
             class="fixed inset-0 z-10" (click)="closeSearch()"></div>
 
           <!-- Search Results -->
-          <div *ngIf="searchOpen && filteredResults.length > 0"
-            class="absolute right-0 mt-2 w-72 max-h-72 overflow-auto bg-white rounded-md shadow-lg border border-gray-200 z-20">
+          <div *ngIf="searchOpen && !mobileSearchOpen && filteredResults.length > 0"
+            class="absolute right-0 mt-2 w-72 max-h-72 overflow-auto bg-white rounded-lg shadow-lg border border-slate-200 z-20 py-1">
             <a *ngFor="let item of filteredResults; let i = index"
               (mouseenter)="selectSearchItem(i)"
               (mousedown)="navigateToSearchItem()"
-              class="block px-4 py-2 text-sm text-gray-700 cursor-pointer"
-              [ngClass]="{ 'bg-green-50 text-[#16A34A]': i === selectedIndex }">
+              class="block px-4 py-2 text-sm text-slate-700 cursor-pointer"
+              [ngClass]="{ 'bg-green-50 text-green-700 font-medium': i === selectedIndex }">
               {{ item.name }}
             </a>
           </div>
         </div>
 
         <!-- Notifications -->
-        <a [routerLink]="['/provider/notifications']" class="p-2 text-gray-600 hover:text-gray-800 relative" aria-label="Notifications">
-          <i class="fas fa-bell" aria-hidden="true"></i>
-          <span *ngIf="(unreadCount$ | async) as count" class="absolute top-0 right-0 min-w-4 h-4 px-1 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center">
+        <a [routerLink]="['/provider/notifications']" aria-label="Notifications"
+          class="inline-flex items-center justify-center h-9 w-9 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 relative transition-colors">
+          <i class="fas fa-bell text-base" aria-hidden="true"></i>
+          <span *ngIf="(unreadCount$ | async) as count"
+            class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-semibold leading-none rounded-full flex items-center justify-center ring-2 ring-white tabular-nums">
             {{ count > 9 ? '9+' : count }}
           </span>
+        </a>
+
+        <!-- Profile -->
+        <a [routerLink]="['/provider/profiles']" aria-label="Profile" title="Profile"
+          class="inline-flex items-center justify-center h-9 w-9 rounded-full overflow-hidden border border-slate-200 bg-slate-50 text-slate-600 hover:border-green-600 hover:ring-2 hover:ring-green-600/20 transition-all shrink-0">
+          <ng-container *ngIf="(provider$ | async) as provider; else defaultProfileIcon">
+            <img *ngIf="provider.avatar && !avatarError; else defaultProfileIcon"
+              [src]="provider.avatar" referrerpolicy="no-referrer" (error)="avatarError = true"
+              alt="Profile" class="h-full w-full object-cover" />
+          </ng-container>
+          <ng-template #defaultProfileIcon>
+            <i class="fas fa-user text-sm" aria-hidden="true"></i>
+          </ng-template>
+        </a>
+      </div>
+    </div>
+
+    <!-- Mobile Expandable Search Bar -->
+    <div *ngIf="mobileSearchOpen" class="md:hidden pb-3 pt-1 relative">
+      <div class="relative">
+        <label for="mobileSearchInput" class="sr-only">Search pages</label>
+        <input id="mobileSearchInput" type="text" placeholder="Search pages..." aria-label="Search pages" autocomplete="off"
+          autofocus [formControl]="searchControl" (focus)="onSearchFocus()" (input)="onSearchInput()"
+          (keydown)="onSearchKeydown($event)"
+          class="w-full pl-9 pr-4 py-2 text-sm text-slate-700 bg-slate-50 rounded-lg border border-slate-200 focus:outline-none focus:bg-white focus:border-green-600 focus:ring-2 focus:ring-green-600/20" />
+        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"
+          aria-hidden="true"></i>
+      </div>
+
+      <div *ngIf="filteredResults.length > 0"
+        class="mt-2 max-h-60 overflow-auto bg-white rounded-lg shadow-lg border border-slate-200 py-1">
+        <a *ngFor="let item of filteredResults; let i = index"
+          (mouseenter)="selectSearchItem(i)"
+          (mousedown)="navigateToSearchItem()"
+          class="block px-4 py-2.5 text-sm text-slate-700 cursor-pointer"
+          [ngClass]="{ 'bg-green-50 text-green-700 font-medium': i === selectedIndex }">
+          {{ item.name }}
         </a>
       </div>
     </div>

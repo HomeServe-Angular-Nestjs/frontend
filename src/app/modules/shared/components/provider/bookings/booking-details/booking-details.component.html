@@ -1,88 +1,118 @@
-<div class="min-h-screen bg-gray-50">
-  <section *ngIf="bookingData$ | async as bookingDetails; else loading" class="max-w-7xl mx-auto">
+<div class="bg-slate-50">
+  <section *ngIf="bookingData$ | async as bookingDetails; else loading"
+    class="max-w-7xl mx-auto space-y-4 sm:space-y-6">
 
-    <!-- Sticky Action Bar -->
-    <div class="sticky top-0 z-10 bg-white border-b border-gray-200 shadow-sm">
-      <div class="max-w-7xl mx-auto px-6 py-4">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <!-- Left: Booking Info -->
-          <div class="flex items-center gap-4">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                <i class="fas fa-calendar-check text-green-600"></i>
-              </div>
-              <div>
-                <h1 class="text-lg font-bold text-gray-900">
-                  #{{ bookingDetails.bookingId | uppercase }}
-                </h1>
-                <p class="text-xs text-gray-500">{{ formateData(bookingDetails.createdAt) }}</p>
-              </div>
+    <!-- Header & Quick Action Bar -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:px-6 sm:py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4">
+        <!-- Left: Booking ID & Timestamp -->
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+          <div class="w-10 h-10 bg-green-50 rounded-lg flex items-center justify-center shrink-0">
+            <i class="fas fa-calendar-check text-green-700"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 min-w-0">
+              <h1 class="text-base sm:text-lg font-bold text-slate-900 font-mono truncate tabular-nums">
+                #{{ bookingDetails.bookingId | slice:0:10 | uppercase }}
+              </h1>
+              <button type="button" (click)="copyBookingId(bookingDetails.bookingId)" title="Copy Booking ID"
+                aria-label="Copy Booking ID"
+                class="inline-flex items-center justify-center h-7 w-7 rounded-md text-slate-400 hover:text-green-700 hover:bg-green-50 transition-colors shrink-0">
+                <i class="fas fa-copy text-xs"></i>
+              </button>
             </div>
+            <p class="text-xs text-slate-500 mt-0.5 truncate">{{ formateData(bookingDetails.createdAt) }}</p>
           </div>
+        </div>
 
-          <!-- Right: Quick Actions -->
-          <div class="flex items-center gap-3 flex-wrap">
-            <button title="Chat with Customer"
-              class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition flex items-center gap-2 text-sm font-medium text-gray-700">
-              <i class="fas fa-comments text-green-600"></i>
-              <span class="hidden sm:inline">Chat</span>
-            </button>
+        <!-- Right: Quick Actions -->
+        <div class="flex items-center flex-wrap gap-2 shrink-0">
+          <button type="button" title="Chat with Customer"
+            class="h-10 px-3.5 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition flex items-center justify-center gap-2 text-xs sm:text-sm font-medium text-slate-700">
+            <i class="fas fa-comments text-green-700"></i>
+            <span>Chat</span>
+          </button>
 
-            <!-- <button title="Send Notification"
-              class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition flex items-center gap-2 text-sm font-medium text-gray-700">
-              <i class="fas fa-bell text-amber-600"></i>
-              <span class="hidden sm:inline">Notify</span>
-            </button> -->
+          <button type="button" *ngIf="canBeRescheduled(bookingDetails.bookingStatus)" (click)="toggleRescheduleModal()"
+            title="Reschedule Booking"
+            class="h-10 px-3.5 bg-white border border-blue-200 rounded-lg hover:bg-blue-50 transition flex items-center justify-center gap-2 text-xs sm:text-sm font-medium text-blue-600">
+            <i class="fas fa-clock"></i>
+            <span>Reschedule</span>
+          </button>
 
-            <button (click)="toggleReportModal()" title="Report Customer"
-              class="px-4 py-2 bg-white border border-red-300 rounded-lg hover:bg-red-50 transition flex items-center gap-2 text-sm font-medium text-red-600">
-              <i class="fas fa-flag"></i>
-              <span class="hidden sm:inline">Report</span>
-            </button>
+          <button type="button" *ngIf="bookingDetails?.transaction?.id && bookingDetails.bookingStatus === 'completed'"
+            (click)="downloadInvoice(bookingDetails.bookingId, bookingDetails.bookingStatus)"
+            class="h-10 px-3.5 bg-green-700 text-white rounded-lg hover:bg-green-800 transition flex items-center justify-center gap-2 text-xs sm:text-sm font-medium shadow-sm">
+            <i class="fas fa-download"></i>
+            <span>Invoice</span>
+          </button>
 
-            <button *ngIf="canBeRescheduled(bookingDetails.bookingStatus)" (click)="toggleRescheduleModal()"
-              title="Reschedule Booking"
-              class="px-4 py-2 bg-white border border-blue-300 rounded-lg hover:bg-blue-50 transition flex items-center gap-2 text-sm font-medium text-blue-600">
-              <i class="fas fa-clock"></i>
-              <span class="hidden sm:inline">Reschedule</span>
-            </button>
-
-            <button *ngIf="bookingDetails?.transaction?.id && bookingDetails.bookingStatus === 'completed'"
-              (click)="downloadInvoice(bookingDetails.bookingId, bookingDetails.bookingStatus)"
-              class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition flex items-center gap-2 text-sm font-medium shadow-sm">
-              <i class="fas fa-download"></i>
-              <span class="hidden sm:inline">Invoice</span>
-            </button>
-          </div>
+          <button type="button" (click)="toggleReportModal()" title="Report Customer" aria-label="Report Customer"
+            class="h-10 w-10 bg-white border border-red-200 rounded-lg hover:bg-red-50 transition inline-flex items-center justify-center text-sm text-red-600 shrink-0">
+            <i class="fas fa-flag" aria-hidden="true"></i>
+          </button>
         </div>
       </div>
     </div>
 
     <!-- Main Content -->
-    <div class="px-6 py-8 space-y-6">
+    <div class="space-y-4 sm:space-y-6">
 
-      <!-- Status Management Section - NOW AT TOP -->
-      <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-        <div class="flex items-center gap-3 mb-6">
-          <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-            <i class="fas fa-tasks text-green-600"></i>
+      <!-- Status Management Section -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
+        <div class="flex items-center gap-3 mb-4 sm:mb-6">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 bg-green-50 rounded-lg flex items-center justify-center shrink-0">
+            <i class="fas fa-tasks text-green-700 text-sm sm:text-base"></i>
           </div>
-          <h2 class="text-lg font-bold text-gray-900">Booking Status Management</h2>
+          <h2 class="text-base sm:text-lg font-semibold text-slate-900 truncate">Booking Status</h2>
         </div>
 
-        <!-- Status Stepper -->
-        <div class="relative">
-          <div class="flex items-center justify-between overflow-x-auto pb-4">
+        <!-- Mobile Status Grid (< md) -->
+        <div class="grid grid-cols-2 gap-2.5 md:hidden">
+          <button type="button" *ngFor="let status of bookingSelectOption; let i = index"
+            [disabled]="isStatusDisabled(status.value, bookingDetails.bookingStatus, bookingDetails.cancelStatus)"
+            (click)="changeBookingStatus(bookingDetails.bookingId, status.value, bookingDetails.bookingStatus)"
+            class="h-11 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all"
+            [ngClass]="{
+              'bg-green-700 border-green-700 text-white shadow-sm': bookingDetails.bookingStatus === status.value,
+              'bg-white border-slate-200 text-slate-700 hover:border-slate-300': bookingDetails.bookingStatus !== status.value && !isStatusDisabled(status.value, bookingDetails.bookingStatus, bookingDetails.cancelStatus),
+              'opacity-40 cursor-not-allowed bg-slate-50 border-slate-200 text-slate-400': isStatusDisabled(status.value, bookingDetails.bookingStatus, bookingDetails.cancelStatus)
+            }">
+            <i class="fas" [ngClass]="{
+              'fa-clock': i === 0,
+              'fa-spinner': i === 1,
+              'fa-check-circle': i === 2,
+              'fa-flag-checkered': i === 3
+            }"></i>
+            <span class="whitespace-nowrap">{{ status.label }}</span>
+          </button>
+
+          <button type="button" [disabled]="isCancelDisabled(bookingDetails.bookingStatus, bookingDetails.cancelStatus)"
+            (click)="onCancelButtonClick(bookingDetails.bookingId, bookingDetails.cancelStatus)"
+            class="col-span-2 h-11 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all"
+            [ngClass]="{
+              'bg-red-600 border-red-600 text-white shadow-sm': bookingDetails.bookingStatus === cancelled,
+              'bg-white border-red-200 text-red-600 hover:bg-red-50': bookingDetails.bookingStatus !== cancelled && !isCancelDisabled(bookingDetails.bookingStatus, bookingDetails.cancelStatus),
+              'opacity-40 cursor-not-allowed bg-slate-50 border-slate-200 text-slate-400': isCancelDisabled(bookingDetails.bookingStatus, bookingDetails.cancelStatus)
+            }">
+            <i class="fas fa-times-circle"></i>
+            <span>{{ bookingDetails.cancelStatus === 'cancelled' ? 'Cancelled' : 'Cancel Booking' }}</span>
+          </button>
+        </div>
+
+        <!-- Desktop Status Stepper (md+) -->
+        <div class="hidden md:block relative">
+          <div class="flex items-center justify-between overflow-x-auto pb-2">
             <ng-container *ngFor="let status of bookingSelectOption; let i = index">
-              <div class="flex items-center flex-shrink-0 min-w-[140px]">
+              <div class="flex items-center flex-shrink-0 min-w-[120px]">
                 <div class="flex flex-col items-center">
-                  <button
+                  <button type="button"
                     [disabled]="isStatusDisabled(status.value, bookingDetails.bookingStatus, bookingDetails.cancelStatus)"
                     (click)="changeBookingStatus(bookingDetails.bookingId, status.value, bookingDetails.bookingStatus)"
                     class="relative flex items-center justify-center w-12 h-12 rounded-full border-3 font-bold transition-all duration-300 shadow-md"
                     [ngClass]="{
-                      'bg-gradient-to-br from-green-500 to-green-600 border-green-600 text-white shadow-green-200': bookingDetails.bookingStatus === status.value,
-                      'bg-white border-gray-300 text-gray-400 hover:border-gray-400': bookingDetails.bookingStatus !== status.value && !isStatusDisabled(status.value, bookingDetails.bookingStatus, bookingDetails.cancelStatus),
+                      'bg-gradient-to-br from-green-600 to-green-700 border-green-700 text-white shadow-green-200': bookingDetails.bookingStatus === status.value,
+                      'bg-white border-slate-300 text-slate-400 hover:border-slate-400': bookingDetails.bookingStatus !== status.value && !isStatusDisabled(status.value, bookingDetails.bookingStatus, bookingDetails.cancelStatus),
                       'opacity-40 cursor-not-allowed': isStatusDisabled(status.value, bookingDetails.bookingStatus, bookingDetails.cancelStatus)
                     }">
                     <i class="fas" [ngClass]="{
@@ -93,8 +123,8 @@
                     }"></i>
                   </button>
                   <span class="mt-2 text-xs font-semibold text-center whitespace-nowrap" [ngClass]="{
-                    'text-green-600': bookingDetails.bookingStatus === status.value,
-                    'text-gray-500': bookingDetails.bookingStatus !== status.value
+                    'text-green-700': bookingDetails.bookingStatus === status.value,
+                    'text-slate-500': bookingDetails.bookingStatus !== status.value
                   }">
                     {{ status.label }}
                   </span>
@@ -104,14 +134,15 @@
               <!-- Connector Line -->
               <div *ngIf="i < bookingSelectOption.length - 1"
                 class="flex-1 h-1 mx-2 rounded-full transition-all duration-300"
-                [ngClass]="isStepCompleted(i, bookingDetails.bookingStatus) ? 'bg-green-500' : 'bg-gray-300'">
+                [ngClass]="isStepCompleted(i, bookingDetails.bookingStatus) ? 'bg-green-600' : 'bg-slate-200'">
               </div>
             </ng-container>
 
             <!-- Cancel Button -->
-            <div class="flex items-center flex-shrink-0 min-w-[140px]">
+            <div class="flex items-center flex-shrink-0 min-w-[120px]">
               <div class="flex flex-col items-center">
-                <button [disabled]="isCancelDisabled(bookingDetails.bookingStatus, bookingDetails.cancelStatus)"
+                <button type="button"
+                  [disabled]="isCancelDisabled(bookingDetails.bookingStatus, bookingDetails.cancelStatus)"
                   (click)="onCancelButtonClick(bookingDetails.bookingId, bookingDetails.cancelStatus)"
                   class="relative flex items-center justify-center w-12 h-12 rounded-full border-3 font-bold transition-all duration-300 shadow-md"
                   [ngClass]="{
@@ -123,7 +154,7 @@
                 </button>
                 <span class="mt-2 text-xs font-semibold text-center whitespace-nowrap" [ngClass]="{
                   'text-red-600': bookingDetails.bookingStatus === cancelled,
-                  'text-gray-500': bookingDetails.bookingStatus !== cancelled
+                  'text-slate-500': bookingDetails.bookingStatus !== cancelled
                 }">
                   {{ bookingDetails.cancelStatus === 'cancelled' ? 'Cancelled' : 'Cancel' }}
                 </span>
@@ -135,19 +166,19 @@
 
       <!-- Cancellation Info (if applicable) -->
       <div *ngIf="bookingDetails.cancelStatus"
-        class="bg-gradient-to-r from-red-50 to-orange-50 rounded-xl border-l-4 border-red-500 p-6 shadow-sm">
-        <div class="flex items-start gap-4">
-          <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center flex-shrink-0">
+        class="bg-gradient-to-r from-red-50 to-orange-50 rounded-xl border-l-4 border-red-500 p-4 sm:p-6 shadow-sm">
+        <div class="flex items-start gap-3 sm:gap-4">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 bg-red-100 rounded-lg flex items-center justify-center shrink-0">
             <i class="fas fa-exclamation-triangle text-red-600"></i>
           </div>
-          <div class="flex-1">
-            <h4 class="text-base font-bold text-red-700 mb-2">
+          <div class="flex-1 min-w-0">
+            <h4 class="text-sm sm:text-base font-bold text-red-700 mb-1.5">
               {{ bookingDetails.cancelStatus === 'in_progress' ? 'Cancellation Requested' : 'Booking Cancelled' }}
             </h4>
-            <p class="text-sm text-gray-800 mb-2">
+            <p class="text-sm text-slate-800 mb-1.5 break-words">
               <span class="font-semibold">Reason:</span> {{ bookingDetails.cancelReason || 'No reason provided.' }}
             </p>
-            <p class="text-sm text-gray-600">
+            <p class="text-xs sm:text-sm text-slate-600">
               <span class="font-semibold">Cancelled At:</span> {{ bookingDetails.cancelledAt | date:'medium' }}
             </p>
           </div>
@@ -155,111 +186,141 @@
       </div>
 
       <!-- Booking Overview Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
 
         <!-- Booking Details Card -->
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div class="flex items-center gap-3 mb-4">
-            <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-              <i class="fas fa-info-circle text-green-600"></i>
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
+          <div class="flex items-center gap-3 mb-3 sm:mb-4">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 bg-green-50 rounded-lg flex items-center justify-center shrink-0">
+              <i class="fas fa-info-circle text-green-700"></i>
             </div>
-            <h2 class="text-lg font-bold text-gray-900">Booking Details</h2>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Booking Details</h2>
           </div>
 
-          <div class="space-y-3 text-sm">
-            <div class="flex justify-between items-center py-2 border-b border-gray-100">
-              <span class="text-gray-600 font-medium">Booking ID</span>
-              <span class="text-gray-900 font-semibold">#{{ bookingDetails.bookingId | slice:0:10 | uppercase }}</span>
-            </div>
-            <div class="flex justify-between items-center py-2 border-b border-gray-100">
-              <span class="text-gray-600 font-medium">Booking Date</span>
-              <span class="text-gray-900">{{ formateData(bookingDetails.createdAt) }}</span>
-            </div>
-            <div class="flex justify-between items-center py-2 border-b border-gray-100">
-              <span class="text-gray-600 font-medium">Booking Status</span>
-              <span [ngClass]="getBookingBadgeClass(bookingDetails.bookingStatus)"
-                class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold">
-                {{ bookingDetails.bookingStatus }}
+          <div class="divide-y divide-slate-100 text-sm">
+            <div class="grid grid-cols-[110px_1fr] gap-x-3 items-start py-2.5">
+              <span class="text-xs sm:text-sm text-slate-500 font-medium">Booking ID</span>
+              <span
+                class="min-w-0 text-right font-mono text-xs sm:text-sm text-slate-900 font-semibold tabular-nums break-all">
+                #{{ bookingDetails.bookingId | slice:0:10 | uppercase }}
               </span>
             </div>
-            <div class="flex justify-between items-center py-2 border-b border-gray-100">
-              <span class="text-gray-600 font-medium">Expected Arrival</span>
-              <div class="text-right">
-                <span class="text-gray-900 block font-semibold">{{ formateData(bookingDetails.expectedArrivalTime)
-                  }}</span>
+            <div class="grid grid-cols-[110px_1fr] gap-x-3 items-start py-2.5">
+              <span class="text-xs sm:text-sm text-slate-500 font-medium">Booking Date</span>
+              <span class="min-w-0 text-right text-slate-900 break-words">{{ formateData(bookingDetails.createdAt)
+                }}</span>
+            </div>
+            <div class="grid grid-cols-[110px_1fr] gap-x-3 items-center py-2.5">
+              <span class="text-xs sm:text-sm text-slate-500 font-medium">Booking Status</span>
+              <div class="min-w-0 flex justify-end">
+                <span [ngClass]="getBookingBadgeClass(bookingDetails.bookingStatus)"
+                  class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold">
+                  {{ bookingDetails.bookingStatus }}
+                </span>
+              </div>
+            </div>
+            <div class="grid grid-cols-[110px_1fr] gap-x-3 items-start py-2.5">
+              <span class="text-xs sm:text-sm text-slate-500 font-medium">Expected Arrival</span>
+              <div class="min-w-0 text-right">
+                <span class="text-slate-900 block font-semibold break-words">{{
+                  formateData(bookingDetails.expectedArrivalTime) }}</span>
                 <span *ngIf="bookingDetails.previousSchedules.length"
-                  class="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full mt-1 border border-amber-100 transition-all hover:bg-amber-100">
+                  class="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full mt-1 border border-amber-200">
                   <i class="fas fa-history text-[10px]"></i>
                   Rescheduled {{ bookingDetails.previousSchedules.length }}x
                 </span>
               </div>
             </div>
-            <div class="flex justify-between items-center py-2">
-              <span class="text-gray-600 font-medium">Total Amount</span>
-              <span class="text-lg font-bold text-green-600">{{ bookingDetails.breakup.total |
-                currency:'INR':'symbol':'1.2-2' }}</span>
+            <div class="grid grid-cols-[110px_1fr] gap-x-3 items-baseline pt-2.5">
+              <span class="text-xs sm:text-sm text-slate-500 font-medium">Total Amount</span>
+              <span class="min-w-0 text-right text-base sm:text-lg font-bold text-green-700 tabular-nums">
+                {{ bookingDetails.breakup.total | currency:'INR':'symbol':'1.2-2' }}
+              </span>
             </div>
           </div>
         </div>
 
         <!-- Customer Information Card -->
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div class="flex items-center gap-3 mb-4">
-            <div class="w-10 h-10 bg-teal-100 rounded-lg flex items-center justify-center">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
+          <div class="flex items-center gap-3 mb-3 sm:mb-4">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 bg-teal-50 rounded-lg flex items-center justify-center shrink-0">
               <i class="fas fa-user text-teal-600"></i>
             </div>
-            <h2 class="text-lg font-bold text-gray-900">Customer Info</h2>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Customer Info</h2>
           </div>
 
-          <div class="space-y-3 text-sm">
-            <div class="py-2 border-b border-gray-100">
-              <p class="text-gray-600 font-medium mb-1">Name</p>
-              <p class="text-gray-900">{{ bookingDetails.customer.name || 'N/A' }}</p>
+          <div class="divide-y divide-slate-100 text-sm">
+            <div class="grid grid-cols-[80px_1fr] gap-x-3 items-start py-2.5">
+              <span class="text-xs sm:text-sm text-slate-500 font-medium">Name</span>
+              <span class="min-w-0 text-right font-medium text-slate-900 break-words">
+                {{ bookingDetails.customer.name || 'N/A' }}
+              </span>
             </div>
-            <div class="py-2 border-b border-gray-100">
-              <p class="text-gray-600 font-medium mb-1">Email</p>
-              <p class="text-gray-900 break-all">{{ bookingDetails.customer.email || 'N/A' }}</p>
+            <div class="grid grid-cols-[80px_1fr] gap-x-3 items-start py-2.5">
+              <span class="text-xs sm:text-sm text-slate-500 font-medium">Email</span>
+              <span class="min-w-0 text-right text-slate-900 break-all">
+                {{ bookingDetails.customer.email || 'N/A' }}
+              </span>
             </div>
-            <div class="py-2 border-b border-gray-100">
-              <p class="text-gray-600 font-medium mb-1">Phone</p>
-              <p class="text-gray-900">{{ bookingDetails.customer.phone || 'N/A' }}</p>
+            <div class="grid grid-cols-[80px_1fr] gap-x-3 items-start py-2.5">
+              <span class="text-xs sm:text-sm text-slate-500 font-medium">Phone</span>
+              <span class="min-w-0 text-right text-slate-900 tabular-nums break-words">
+                {{ bookingDetails.customer.phone || 'N/A' }}
+              </span>
             </div>
-            <div class="py-2">
-              <p class="text-gray-600 font-medium mb-1">Address</p>
-              <p class="text-gray-900">{{ bookingDetails.customer.location || 'N/A' }}</p>
+            <div class="grid grid-cols-[80px_1fr] gap-x-3 items-start pt-2.5">
+              <span class="text-xs sm:text-sm text-slate-500 font-medium">Address</span>
+              <span class="min-w-0 text-right text-slate-900 leading-snug break-words">
+                {{ bookingDetails.customer.location || 'N/A' }}
+              </span>
             </div>
           </div>
         </div>
 
         <!-- Transaction Info Card (if exists) -->
-        <div *ngIf="bookingDetails.transaction" class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div class="flex items-center gap-3 mb-4">
-            <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+        <div *ngIf="bookingDetails.transaction"
+          class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
+          <div class="flex items-center gap-3 mb-3 sm:mb-4">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 bg-purple-50 rounded-lg flex items-center justify-center shrink-0">
               <i class="fas fa-credit-card text-purple-600"></i>
             </div>
-            <h2 class="text-lg font-bold text-gray-900">Payment Info</h2>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Payment Info</h2>
           </div>
 
-          <div class="space-y-3 text-sm">
-            <div class="flex justify-between items-center py-2 border-b border-gray-100">
-              <span class="text-gray-600 font-medium">Transaction ID</span>
-              <span class="text-gray-900 font-mono text-xs">{{ bookingDetails.transaction.id | slice:0:12 }}</span>
+          <div class="divide-y divide-slate-100 text-sm">
+            <div class="grid grid-cols-[110px_1fr] gap-x-3 items-center py-2.5">
+              <span class="text-xs sm:text-sm text-slate-500 font-medium">Transaction ID</span>
+              <div class="min-w-0 flex items-center justify-end gap-1.5">
+                <span class="text-slate-900 font-mono text-xs tabular-nums truncate">
+                  {{ bookingDetails.transaction.id | slice:0:12 }}
+                </span>
+                <button type="button" (click)="copyToClipboard(bookingDetails.transaction.id, 'Transaction ID copied')"
+                  title="Copy Transaction ID" aria-label="Copy Transaction ID"
+                  class="inline-flex items-center justify-center h-6 w-6 rounded text-slate-400 hover:text-green-700 hover:bg-green-50 transition-colors shrink-0">
+                  <i class="fas fa-copy text-[11px]"></i>
+                </button>
+              </div>
             </div>
-            <div class="flex justify-between items-center py-2 border-b border-gray-100">
-              <span class="text-gray-600 font-medium">Payment Method</span>
-              <span class="text-gray-900">{{ bookingDetails.transaction.paymentMethod || 'N/A' }}</span>
-            </div>
-            <div class="flex justify-between items-center py-2 border-b border-gray-100">
-              <span class="text-gray-600 font-medium">Payment Status</span>
-              <span [ngClass]="getPaymentBadgeClass(bookingDetails.paymentStatus)"
-                class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold">
-                {{ bookingDetails.paymentStatus }}
+            <div class="grid grid-cols-[110px_1fr] gap-x-3 items-start py-2.5">
+              <span class="text-xs sm:text-sm text-slate-500 font-medium">Payment Method</span>
+              <span class="min-w-0 text-right text-slate-900 capitalize break-words">
+                {{ bookingDetails.transaction.paymentMethod || 'N/A' }}
               </span>
             </div>
-            <div class="flex justify-between items-center py-2">
-              <span class="text-gray-600 font-medium">Amount Paid</span>
-              <span class="text-lg font-bold text-green-600">{{ bookingDetails.breakup.total |
-                currency:'INR':'symbol':'1.2-2' }}</span>
+            <div class="grid grid-cols-[110px_1fr] gap-x-3 items-center py-2.5">
+              <span class="text-xs sm:text-sm text-slate-500 font-medium">Payment Status</span>
+              <div class="min-w-0 flex justify-end">
+                <span [ngClass]="getPaymentBadgeClass(bookingDetails.paymentStatus)"
+                  class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold">
+                  {{ bookingDetails.paymentStatus }}
+                </span>
+              </div>
+            </div>
+            <div class="grid grid-cols-[110px_1fr] gap-x-3 items-baseline pt-2.5">
+              <span class="text-xs sm:text-sm text-slate-500 font-medium">Amount Paid</span>
+              <span class="min-w-0 text-right text-base sm:text-lg font-bold text-green-700 tabular-nums">
+                {{ bookingDetails.breakup.total | currency:'INR':'symbol':'1.2-2' }}
+              </span>
             </div>
           </div>
         </div>
@@ -267,50 +328,54 @@
 
       <!-- Schedule History (Timeline View) -->
       <div *ngIf="bookingDetails.previousSchedules.length"
-        class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <div class="bg-gray-50/50 px-6 py-4 border-b border-gray-100 flex items-center gap-3">
-          <div class="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
+        class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-50/70 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 flex items-center gap-3">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 bg-amber-50 rounded-lg flex items-center justify-center shrink-0">
             <i class="fas fa-calendar-alt text-amber-600"></i>
           </div>
-          <div>
-            <h2 class="text-lg font-bold text-gray-900">Schedule History</h2>
-            <p class="text-xs text-gray-500">History of all reschedules for this booking</p>
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Schedule History</h2>
+            <p class="text-xs text-slate-500">History of all reschedules for this booking</p>
           </div>
         </div>
 
-        <div class="p-6">
-          <div
-            class="relative pl-8 space-y-8 before:content-[''] before:absolute before:left-[15px] before:top-2 before:bottom-2 before:w-0.5 before:bg-gradient-to-b before:from-green-200 before:via-amber-200 before:to-gray-100">
-
-            <!-- Current Active Schedule -->
-            <div class="relative group">
+        <div class="p-4 sm:p-6">
+          <!-- Current Active Schedule -->
+          <div class="flex gap-3.5">
+            <div class="w-5 shrink-0 relative flex justify-center">
               <div
-                class="absolute -left-[25px] top-1 w-4 h-4 rounded-full bg-green-500 border-4 border-white shadow-[0_0_0_4px_rgba(34,197,94,0.1)] z-10 transition-transform group-hover:scale-125">
+                class="absolute top-3 bottom-0 left-1/2 -translate-x-1/2 w-0.5 bg-gradient-to-b from-green-300 to-amber-200">
               </div>
-              <div
-                class="bg-green-50/50 rounded-xl p-4 border border-green-100 transition-all hover:shadow-md hover:bg-green-50">
-                <div class="flex items-center justify-between mb-1">
+              <div class="relative z-10 mt-1.5 w-3.5 h-3.5 rounded-full bg-green-600 ring-4 ring-green-100"></div>
+            </div>
+            <div class="flex-1 min-w-0 pb-4">
+              <div class="bg-green-50/60 rounded-xl p-3.5 border border-green-200/80">
+                <div class="flex items-center justify-between gap-2 mb-1">
                   <span class="text-xs font-bold text-green-700 uppercase tracking-wider">Current Schedule</span>
                   <span
-                    class="px-2 py-0.5 bg-green-100 text-green-700 text-[10px] font-bold rounded uppercase">Active</span>
+                    class="px-2 py-0.5 bg-green-100 text-green-700 text-[10px] font-bold rounded uppercase shrink-0">Active</span>
                 </div>
-                <p class="text-base font-bold text-gray-900">{{ formateData(bookingDetails.expectedArrivalTime) }}</p>
+                <p class="text-sm sm:text-base font-bold text-slate-900 break-words">
+                  {{ formateData(bookingDetails.expectedArrivalTime) }}
+                </p>
               </div>
             </div>
+          </div>
 
-            <!-- Previous Schedules -->
-            <div *ngFor="let schedule of bookingDetails.previousSchedules; let i = index; let last = last"
-              class="relative group">
+          <!-- Previous Schedules -->
+          <div *ngFor="let schedule of bookingDetails.previousSchedules; let last = last" class="flex gap-3.5">
+            <div class="w-5 shrink-0 relative flex justify-center">
+              <div *ngIf="!last" class="absolute top-3 bottom-0 left-1/2 -translate-x-1/2 w-0.5 bg-slate-200"></div>
               <div
-                class="absolute -left-[25px] top-1 w-4 h-4 rounded-full bg-amber-400 border-4 border-white shadow-sm z-10 transition-transform group-hover:scale-125">
+                class="relative z-10 mt-1.5 w-3.5 h-3.5 rounded-full bg-amber-400 ring-4 ring-white border border-amber-500/30">
               </div>
-              <div
-                class="bg-white rounded-xl p-4 border border-gray-100 transition-all hover:shadow-md hover:bg-gray-50/50">
-                <div class="flex items-center justify-between mb-1">
-                  <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Previously Scheduled</span>
-                </div>
-                <p class="text-sm font-semibold text-gray-700">{{ formateData(schedule) }}</p>
-                <p class="text-[11px] text-gray-400 mt-1 italic">Booking was rescheduled from this date</p>
+            </div>
+            <div class="flex-1 min-w-0" [ngClass]="{ 'pb-4': !last }">
+              <div class="bg-white rounded-xl p-3.5 border border-slate-200">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">Previously
+                  Scheduled</span>
+                <p class="text-sm font-semibold text-slate-700 break-words">{{ formateData(schedule) }}</p>
+                <p class="text-[11px] text-slate-400 mt-1 italic">Booking was rescheduled from this date</p>
               </div>
             </div>
           </div>
@@ -318,35 +383,33 @@
       </div>
 
       <!-- Services Booked -->
-      <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-        <div class="flex items-center justify-between mb-6">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-              <i class="fas fa-briefcase text-green-600"></i>
-            </div>
-            <div>
-              <h2 class="text-lg font-bold text-gray-900">Services Booked</h2>
-              <p class="text-xs text-gray-500">{{ bookingDetails.orderedServices.length }} service(s)</p>
-            </div>
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
+        <div class="flex items-center gap-3 mb-4 sm:mb-5">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 bg-green-50 rounded-lg flex items-center justify-center shrink-0">
+            <i class="fas fa-briefcase text-green-700"></i>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Services Booked</h2>
+            <p class="text-xs text-slate-500">{{ bookingDetails.orderedServices.length }} service(s)</p>
           </div>
         </div>
 
         <!-- Services List -->
-        <div class="space-y-3 mb-6">
+        <div class="space-y-3 mb-5">
           <div *ngFor="let service of bookingDetails.orderedServices; let i = index"
-            class="flex items-center justify-between p-4 rounded-lg border border-gray-100 hover:border-green-200 hover:bg-green-50/30 transition-all duration-200">
+            class="flex items-start justify-between gap-3 p-3.5 sm:p-4 rounded-xl border border-slate-100 hover:border-green-200 hover:bg-green-50/20 transition-colors">
 
             <!-- Left: Service Info -->
-            <div class="flex items-center gap-4 flex-1">
+            <div class="flex items-start gap-3 flex-1 min-w-0">
               <div
-                class="w-10 h-10 bg-gradient-to-br from-green-100 to-emerald-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                <span class="text-sm font-bold text-green-700">#{{ i + 1 }}</span>
+                class="w-8 h-8 sm:w-10 sm:h-10 bg-green-50 border border-green-100 rounded-lg flex items-center justify-center shrink-0">
+                <span class="text-xs sm:text-sm font-bold text-green-700">#{{ i + 1 }}</span>
               </div>
-              <div class="flex-1">
-                <h3 class="text-sm font-semibold text-gray-900 mb-0.5">{{ service.title }}</h3>
-                <div class="flex items-center gap-3 text-xs text-gray-500">
-                  <span class="flex items-center gap-1">
-                    <i class="fas fa-clock text-gray-400"></i>
+              <div class="flex-1 min-w-0">
+                <h3 class="text-sm font-semibold text-slate-900 leading-snug break-words">{{ service.title }}</h3>
+                <div class="flex items-center gap-2 mt-1 text-xs text-slate-500">
+                  <span class="inline-flex items-center gap-1 tabular-nums">
+                    <i class="fas fa-clock text-slate-400"></i>
                     {{ service.estimatedTime }} min
                   </span>
                 </div>
@@ -354,105 +417,124 @@
             </div>
 
             <!-- Right: Price -->
-            <div class="text-right">
-              <p class="text-base font-bold text-gray-900">{{ service.price | currency:'INR':'symbol':'1.2-2' }}</p>
+            <div class="shrink-0 text-right pt-0.5">
+              <p class="text-sm sm:text-base font-bold text-slate-900 tabular-nums">
+                {{ service.price | currency:'INR':'symbol':'1.2-2' }}
+              </p>
             </div>
           </div>
         </div>
 
         <!-- Summary Section -->
-        <div class="border-t-2 border-gray-200 pt-4">
-          <div class="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg p-4 border border-green-100">
-            <div class="flex items-center justify-between mb-3">
-              <div class="flex items-center gap-2">
-                <i class="fas fa-receipt text-green-600"></i>
-                <span class="text-sm font-semibold text-gray-700">Order Summary</span>
-              </div>
+        <div class="border-t border-slate-200 pt-4">
+          <div class="bg-green-50/60 rounded-xl p-4 border border-green-100">
+            <div class="flex items-center gap-2 mb-2.5">
+              <i class="fas fa-receipt text-green-700 text-sm"></i>
+              <span class="text-sm font-semibold text-slate-800">Order Summary</span>
             </div>
 
-            <div class="space-y-3">
-              <div class="flex justify-between items-center text-sm">
-                <span class="text-gray-600 font-medium">Total Services</span>
-                <span class="font-semibold text-gray-900">{{ bookingDetails.orderedServices.length }}</span>
+            <div class="divide-y divide-green-200/50 text-sm">
+              <div class="flex items-baseline justify-between gap-4 py-1.5">
+                <span class="text-slate-600 font-medium">Total Services</span>
+                <span class="font-semibold text-slate-900 tabular-nums">{{ bookingDetails.orderedServices.length
+                  }}</span>
               </div>
-              <div class="flex justify-between items-center text-sm">
-                <span class="text-gray-600 font-medium">Total Duration</span>
-                <span class="font-semibold text-gray-900">
+              <div class="flex items-baseline justify-between gap-4 py-1.5">
+                <span class="text-slate-600 font-medium">Total Duration</span>
+                <span class="font-semibold text-slate-900 tabular-nums">
                   {{ totalEstimatedTime(bookingDetails.orderedServices) }} min
                 </span>
               </div>
-              <div class="pt-4 border-t border-green-200/70 space-y-3">
-                <div class="flex justify-between items-center text-sm">
-                  <span class="text-gray-600 font-medium">Sub Total</span>
-                  <span class="font-semibold text-gray-900">{{ bookingDetails.breakup.subTotal |
-                    currency:'INR':'symbol':'1.2-2' }}</span>
-                </div>
-                <div class="flex justify-between items-center text-sm">
-                  <span class="text-gray-600 font-medium">Tax (GST)</span>
-                  <span class="font-semibold text-gray-900">{{ bookingDetails.breakup.tax |
-                    currency:'INR':'symbol':'1.2-2' }}</span>
-                </div>
-                <div *ngIf="bookingDetails.breakup.coupon"
-                  class="flex items-center justify-between p-3 rounded-lg bg-emerald-50/60 border border-emerald-100">
-                  <span class="flex items-center gap-2">
-                    <i class="fas fa-tag text-[11px] text-emerald-600"></i>
-                    <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-widest">Coupon Applied</span>
+              <div class="flex items-baseline justify-between gap-4 py-1.5">
+                <span class="text-slate-600 font-medium">Sub Total</span>
+                <span class="font-semibold text-slate-900 tabular-nums">
+                  {{ bookingDetails.breakup.subTotal | currency:'INR':'symbol':'1.2-2' }}
+                </span>
+              </div>
+              <div class="flex items-baseline justify-between gap-4 py-1.5">
+                <span class="text-slate-600 font-medium">Tax (GST)</span>
+                <span class="font-semibold text-slate-900 tabular-nums">
+                  {{ bookingDetails.breakup.tax | currency:'INR':'symbol':'1.2-2' }}
+                </span>
+              </div>
+              <div *ngIf="bookingDetails.breakup.coupon" class="py-1.5">
+                <button type="button" (click)="toggleCouponDetails()" [attr.aria-expanded]="showCouponDetails()"
+                  class="w-full flex items-center justify-between gap-2 py-1 text-left rounded-lg hover:bg-green-100/40 transition-colors">
+                  <span class="flex items-center gap-1.5">
+                    <i class="fas fa-tag text-[11px] text-green-700"></i>
+                    <span class="text-xs font-semibold text-green-700">Coupon Applied</span>
                   </span>
-                  <span class="flex items-center gap-2">
-                    <span class="text-xs font-black text-emerald-700 uppercase tracking-wider">
+                  <span class="flex items-center gap-1.5 shrink-0">
+                    <span
+                      class="px-2 py-0.5 rounded bg-green-100 text-[11px] font-bold text-green-700 uppercase tracking-wider">
                       {{ bookingDetails.breakup.coupon.couponCode }}
                     </span>
-                    <span class="text-[10px] font-semibold text-emerald-600">
-                      (Saved ₹{{ bookingDetails.breakup.discount | number:'1.2-2' }})
-                    </span>
+                    <i class="fas text-[10px] text-green-700"
+                      [ngClass]="showCouponDetails() ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                  </span>
+                </button>
+
+                <div *ngIf="showCouponDetails()"
+                  class="mt-2 px-3 py-2 rounded-lg bg-green-100/60 border border-green-200/70 flex items-center justify-between gap-2 text-xs tabular-nums">
+                  <span class="text-slate-600">
+                    Code: <strong class="font-bold text-green-800 uppercase">{{ bookingDetails.breakup.coupon.couponCode
+                      }}</strong>
+                  </span>
+                  <span class="font-semibold text-green-700">
+                    Saved ₹{{ bookingDetails.breakup.discount | number:'1.2-2' }}
                   </span>
                 </div>
-                <div *ngIf="bookingDetails.breakup.discount" class="flex justify-between items-center text-sm">
-                  <span class="text-gray-600 font-medium">Discount</span>
-                  <span class="font-semibold text-emerald-600">-{{ bookingDetails.breakup.discount |
-                    currency:'INR':'symbol':'1.2-2' }}</span>
-                </div>
-                <div class="flex items-center justify-between pt-2.5 border-t border-dashed border-green-200">
-                  <span class="text-base font-bold text-gray-900">Total Charge</span>
-                  <span class="flex items-center gap-2">
-                    <span *ngIf="bookingDetails.breakup.discount"
-                      class="text-sm font-semibold text-gray-400 line-through">
-                      {{ bookingDetails.breakup.originalTotal | currency:'INR':'symbol':'1.2-2' }}
-                    </span>
-                    <span class="text-xl font-extrabold text-green-600">{{ bookingDetails.breakup.total |
-                      currency:'INR':'symbol':'1.2-2' }}</span>
+              </div>
+              <div *ngIf="bookingDetails.breakup.discount" class="flex items-baseline justify-between gap-4 py-1.5">
+                <span class="text-slate-600 font-medium">Discount</span>
+                <span class="font-semibold text-green-700 tabular-nums">
+                  -{{ bookingDetails.breakup.discount | currency:'INR':'symbol':'1.2-2' }}
+                </span>
+              </div>
+              <div class="flex items-baseline justify-between gap-4 pt-2.5 border-t border-dashed border-green-300">
+                <span class="text-base font-bold text-slate-900">Total Charge</span>
+                <span class="flex items-baseline gap-2 tabular-nums">
+                  <span *ngIf="bookingDetails.breakup.discount"
+                    class="text-xs sm:text-sm font-semibold text-slate-400 line-through">
+                    {{ bookingDetails.breakup.originalTotal | currency:'INR':'symbol':'1.2-2' }}
                   </span>
-                </div>
+                  <span class="text-lg sm:text-xl font-extrabold text-green-700">
+                    {{ bookingDetails.breakup.total | currency:'INR':'symbol':'1.2-2' }}
+                  </span>
+                </span>
               </div>
             </div>
 
             <!-- Payout Split -->
-            <div *ngIf="bookingDetails.settlement"
-              class="mt-4 pt-4 border-t-2 border-gray-200">
-              <div class="flex items-center gap-2 mb-3">
-                <i class="fas fa-money-bill-wave text-green-600"></i>
-                <span class="text-sm font-semibold text-gray-700">Payout Split</span>
+            <div *ngIf="bookingDetails.settlement" class="mt-4 pt-4 border-t border-green-200/80">
+              <div class="flex items-center gap-2 mb-2">
+                <i class="fas fa-money-bill-wave text-green-700 text-sm"></i>
+                <span class="text-sm font-semibold text-slate-800">Payout Split</span>
               </div>
-              <div class="space-y-2.5">
-                <div class="flex justify-between items-center text-sm">
-                  <span class="text-gray-600 font-medium">Amount Paid by Customer</span>
-                  <span class="font-semibold text-gray-900">{{ bookingDetails.settlement.customerPaid |
-                    currency:'INR':'symbol':'1.2-2' }}</span>
+              <div class="divide-y divide-green-200/50 text-sm">
+                <div class="flex items-baseline justify-between gap-4 py-1.5">
+                  <span class="text-slate-600 font-medium">Amount Paid by Customer</span>
+                  <span class="font-semibold text-slate-900 tabular-nums">
+                    {{ bookingDetails.settlement.customerPaid | currency:'INR':'symbol':'1.2-2' }}
+                  </span>
                 </div>
-                <div class="flex justify-between items-center text-sm">
-                  <span class="text-gray-600 font-medium">Platform Fee</span>
-                  <span class="font-medium text-rose-600">{{ bookingDetails.settlement.commissionEarned |
-                    currency:'INR':'symbol':'1.2-2' }}</span>
+                <div class="flex items-baseline justify-between gap-4 py-1.5">
+                  <span class="text-slate-600 font-medium">Platform Fee</span>
+                  <span class="font-medium text-rose-600 tabular-nums">
+                    {{ bookingDetails.settlement.commissionEarned | currency:'INR':'symbol':'1.2-2' }}
+                  </span>
                 </div>
-                <div class="flex justify-between items-center text-sm">
-                  <span class="text-gray-600 font-medium">GST</span>
-                  <span class="font-semibold text-gray-900">{{ bookingDetails.settlement.gst |
-                    currency:'INR':'symbol':'1.2-2' }}</span>
+                <div class="flex items-baseline justify-between gap-4 py-1.5">
+                  <span class="text-slate-600 font-medium">GST</span>
+                  <span class="font-semibold text-slate-900 tabular-nums">
+                    {{ bookingDetails.settlement.gst | currency:'INR':'symbol':'1.2-2' }}
+                  </span>
                 </div>
-                <div class="flex justify-between items-center pt-2.5 border-t border-dashed border-green-200">
-                  <span class="text-base font-bold text-gray-900">Your Earnings</span>
-                  <span class="text-lg font-extrabold text-green-600">{{ bookingDetails.settlement.providerAmount |
-                    currency:'INR':'symbol':'1.2-2' }}</span>
+                <div class="flex items-baseline justify-between gap-4 pt-2.5 border-t border-dashed border-green-300">
+                  <span class="text-base font-bold text-slate-900">Your Earnings</span>
+                  <span class="text-lg font-extrabold text-green-700 tabular-nums">
+                    {{ bookingDetails.settlement.providerAmount | currency:'INR':'symbol':'1.2-2' }}
+                  </span>
                 </div>
               </div>
             </div>
@@ -461,19 +543,20 @@
       </div>
 
       <!-- Transaction History -->
-      <div *ngIf="bookingDetails.transactionHistory?.length"
-        class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <div class="bg-gray-50/50 px-6 py-4 border-b border-gray-100 flex items-center gap-3">
-          <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+      <div *ngIf="bookingDetails.transactionHistory.length"
+        class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-50/70 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 flex items-center gap-3">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 bg-purple-50 rounded-lg flex items-center justify-center shrink-0">
             <i class="fas fa-receipt text-purple-600"></i>
           </div>
-          <div>
-            <h2 class="text-lg font-bold text-gray-900">Transaction History</h2>
-            <p class="text-xs text-gray-500">All payment movements for this booking</p>
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Transaction History</h2>
+            <p class="text-xs text-slate-500">All payment movements for this booking</p>
           </div>
         </div>
 
-        <app-transaction-history-timeline [transactions]="bookingDetails.transactionHistory"></app-transaction-history-timeline>
+        <app-transaction-history-timeline
+          [transactions]="bookingDetails.transactionHistory"></app-transaction-history-timeline>
       </div>
     </div>
 
@@ -500,114 +583,51 @@
 
   <!-- Page skeleton -->
   <ng-template #loading>
-    <div class="max-w-7xl mx-auto animate-pulse" aria-busy="true">
-      <!-- Sticky action bar skeleton -->
-      <div class="sticky top-0 z-10 bg-white border-b border-gray-200 shadow-sm">
-        <div class="max-w-7xl mx-auto px-6 py-4">
-          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <div class="flex items-center gap-4">
-              <div class="w-10 h-10 bg-gray-200 rounded-lg"></div>
-              <div class="space-y-2">
-                <div class="w-40 h-5 bg-gray-200 rounded"></div>
-                <div class="w-28 h-3 bg-gray-200 rounded"></div>
-              </div>
+    <div class="max-w-7xl mx-auto animate-pulse space-y-4 sm:space-y-6" aria-busy="true">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:px-6 sm:py-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-slate-200 rounded-lg shrink-0"></div>
+            <div class="space-y-2">
+              <div class="w-40 h-5 bg-slate-200 rounded"></div>
+              <div class="w-28 h-3 bg-slate-200 rounded"></div>
             </div>
-            <div class="flex items-center gap-3">
-              <div class="w-24 h-9 bg-gray-200 rounded-lg"></div>
-              <div class="w-28 h-9 bg-gray-200 rounded-lg"></div>
-              <div class="w-28 h-9 bg-gray-200 rounded-lg"></div>
-            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:flex gap-2">
+            <div class="h-10 sm:w-24 bg-slate-200 rounded-lg"></div>
+            <div class="h-10 sm:w-24 bg-slate-200 rounded-lg"></div>
           </div>
         </div>
       </div>
 
-      <div class="px-6 py-8 space-y-6">
-        <!-- Status management card skeleton -->
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div class="flex items-center gap-3 mb-6">
-            <div class="w-10 h-10 bg-gray-200 rounded-lg"></div>
-            <div class="w-56 h-5 bg-gray-200 rounded"></div>
-          </div>
-          <div class="flex items-center justify-between gap-4">
-            <div class="w-24 h-3 bg-gray-200 rounded"></div>
-            <div class="w-72 h-3 bg-gray-200 rounded"></div>
-          </div>
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-9 h-9 bg-slate-200 rounded-lg"></div>
+          <div class="w-48 h-5 bg-slate-200 rounded"></div>
         </div>
-
-        <!-- Overview cards skeleton -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div *ngFor="let _ of [0,1,2]" class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-            <div class="flex items-center gap-3 mb-4">
-              <div class="w-10 h-10 bg-gray-200 rounded-lg"></div>
-              <div class="w-32 h-4 bg-gray-200 rounded"></div>
-            </div>
-            <div class="space-y-3">
-              <div class="flex justify-between items-center">
-                <div class="w-20 h-3 bg-gray-200 rounded"></div>
-                <div class="w-24 h-3 bg-gray-200 rounded"></div>
-              </div>
-              <div class="flex justify-between items-center">
-                <div class="w-24 h-3 bg-gray-200 rounded"></div>
-                <div class="w-20 h-3 bg-gray-200 rounded"></div>
-              </div>
-              <div class="flex justify-between items-center">
-                <div class="w-16 h-3 bg-gray-200 rounded"></div>
-                <div class="w-24 h-3 bg-gray-200 rounded"></div>
-              </div>
-            </div>
-          </div>
+        <div class="grid grid-cols-2 gap-2.5 md:grid-cols-5">
+          <div *ngFor="let _ of [0,1,2,3,4]" class="h-11 bg-slate-200 rounded-xl"></div>
         </div>
+      </div>
 
-        <!-- Timeline skeleton -->
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div *ngFor="let _ of [0,1,2]" class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
           <div class="flex items-center gap-3 mb-4">
-            <div class="w-10 h-10 bg-gray-200 rounded-lg"></div>
-            <div class="w-40 h-4 bg-gray-200 rounded"></div>
+            <div class="w-9 h-9 bg-slate-200 rounded-lg"></div>
+            <div class="w-32 h-4 bg-slate-200 rounded"></div>
           </div>
-          <div class="relative pl-8 space-y-6">
-            <div *ngFor="let _ of [0,1,2]">
-              <div class="w-3 h-3 bg-gray-200 rounded-full"></div>
-              <div class="w-48 h-4 bg-gray-200 rounded mt-1"></div>
+          <div class="space-y-3">
+            <div class="flex justify-between">
+              <div class="w-20 h-3 bg-slate-200 rounded"></div>
+              <div class="w-24 h-3 bg-slate-200 rounded"></div>
             </div>
-          </div>
-        </div>
-
-        <!-- Services + order summary skeleton -->
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div class="flex items-center gap-3 mb-6">
-            <div class="w-10 h-10 bg-gray-200 rounded-lg"></div>
-            <div class="w-40 h-4 bg-gray-200 rounded"></div>
-          </div>
-          <div class="divide-y divide-gray-50 mb-6">
-            <div *ngFor="let _ of [0,1]" class="py-4 flex items-center justify-between">
-              <div class="flex items-center gap-4">
-                <div class="w-10 h-10 bg-gray-200 rounded-lg"></div>
-                <div class="space-y-2">
-                  <div class="w-36 h-3 bg-gray-200 rounded"></div>
-                  <div class="w-24 h-3 bg-gray-200 rounded"></div>
-                </div>
-              </div>
-              <div class="w-16 h-4 bg-gray-200 rounded"></div>
+            <div class="flex justify-between">
+              <div class="w-24 h-3 bg-slate-200 rounded"></div>
+              <div class="w-20 h-3 bg-slate-200 rounded"></div>
             </div>
-          </div>
-          <div class="border-t-2 border-gray-200 pt-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg p-4 border border-green-100">
-            <div class="space-y-3">
-              <div class="flex justify-between items-center">
-                <div class="w-20 h-3 bg-gray-200 rounded"></div>
-                <div class="w-24 h-4 bg-gray-200 rounded"></div>
-              </div>
-              <div class="flex justify-between items-center">
-                <div class="w-20 h-3 bg-gray-200 rounded"></div>
-                <div class="w-24 h-4 bg-gray-200 rounded"></div>
-              </div>
-              <div class="flex justify-between items-center">
-                <div class="w-20 h-3 bg-gray-200 rounded"></div>
-                <div class="w-24 h-4 bg-gray-200 rounded"></div>
-              </div>
-              <div class="flex justify-between items-center pt-2.5 border-t border-dashed border-green-200">
-                <div class="w-24 h-4 bg-gray-200 rounded"></div>
-                <div class="w-28 h-6 bg-gray-200 rounded"></div>
-              </div>
+            <div class="flex justify-between">
+              <div class="w-16 h-3 bg-slate-200 rounded"></div>
+              <div class="w-24 h-3 bg-slate-200 rounded"></div>
             </div>
           </div>
         </div>
