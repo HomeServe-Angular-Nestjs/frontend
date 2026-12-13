@@ -176,6 +176,12 @@ export class ProviderSidebarComponent implements OnInit {
           icon: 'fas fa-wallet',
           route: 'wallet',
           active: false
+        },
+        {
+          name: 'Subscription',
+          icon: 'fas fa-crown',
+          route: 'subscriptions',
+          active: false
         }
       ]
     }

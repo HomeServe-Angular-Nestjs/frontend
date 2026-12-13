@@ -51,6 +51,7 @@ export class ProviderHeaderComponent implements OnInit, OnDestroy {
     { name: 'Area Analytics', route: ['provider', 'area-analytics'] },
     { name: 'Reviews', route: ['provider', 'reviews'] },
     { name: 'Wallet', route: ['provider', 'wallet'] },
+    { name: 'Subscription', route: ['provider', 'subscriptions'] },
     { name: 'Profile', route: ['provider', 'profiles', 'overview'] },
     { name: 'Accounts', route: ['provider', 'profiles', 'accounts'] },
     { name: 'Notifications', route: ['provider', 'notifications'] },
