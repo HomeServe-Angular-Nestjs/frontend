@@ -8,7 +8,7 @@ import { ToastNotificationService } from '../../../../../core/services/public/to
 import { ISelectedSlot, ISlotUI } from '../../../../../core/models/availability.model';
 import { getToday } from '../../../../../core/utils/date.util';
 import { Store } from '@ngrx/store';
-import { selectAuthUserId } from '../../../../../store/auth/auth.selector';
+import { selectAuthUserId, selectAuthUserType } from '../../../../../store/auth/auth.selector';
 import { IRescheduleData } from '../../../../../core/models/booking.model';
 
 @Component({
@@ -29,6 +29,7 @@ export class RescheduleBookingModalComponent implements OnInit {
     @Input() bookingId!: string;
     @Input() totalDurationInMinutes!: number;
     @Input() providerId: string | null = null;
+    @Input() userRole?: 'provider' | 'customer';
 
     @Output() close = new EventEmitter<void>();
     @Output() submitReschedule = new EventEmitter<IRescheduleData>();
@@ -39,8 +40,36 @@ export class RescheduleBookingModalComponent implements OnInit {
     availableSlots: ISlotUI[] = [];
     selectedSlot: ISlotUI | null = null;
     loadingSlots = signal(false);
+    role = signal<string>('provider');
+
+    get theme() {
+        const isCustomer = (this.userRole || this.role()) === 'customer';
+        if (isCustomer) {
+            return {
+                headerBg: 'bg-gradient-to-r from-indigo-600 to-blue-600',
+                primaryBtn: 'bg-indigo-600 hover:bg-indigo-700 text-white focus-visible:ring-indigo-600',
+                slotSelected: 'bg-indigo-600 text-white border-indigo-600 shadow-sm focus-visible:ring-indigo-600',
+                slotHover: 'hover:border-indigo-300 hover:bg-indigo-50 focus-visible:ring-indigo-600',
+                inputFocus: 'focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20',
+                loadingText: 'text-indigo-600',
+            };
+        }
+        return {
+            headerBg: 'bg-gradient-to-r from-green-700 to-green-600',
+            primaryBtn: 'bg-green-700 hover:bg-green-800 text-white focus-visible:ring-green-600',
+            slotSelected: 'bg-green-700 text-white border-green-700 shadow-sm focus-visible:ring-green-600',
+            slotHover: 'hover:border-green-300 hover:bg-green-50 focus-visible:ring-green-600',
+            inputFocus: 'focus:border-green-600 focus:ring-2 focus:ring-green-600/20',
+            loadingText: 'text-green-700',
+        };
+    }
 
     ngOnInit(): void {
+        this._store.select(selectAuthUserType).pipe(take(1)).subscribe((type) => {
+            if (type === 'customer' || type === 'provider') {
+                this.role.set(type);
+            }
+        });
         this.getAvailableSlots();
     }
 

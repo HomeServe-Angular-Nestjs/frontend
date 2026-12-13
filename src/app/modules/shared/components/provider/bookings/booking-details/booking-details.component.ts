@@ -66,6 +66,7 @@ export class ProviderViewBookingDetailsComponents implements OnInit, OnDestroy {
   showReportModal = signal(false);
   showCancelBookingModal = signal(false);
   showRescheduleModal = signal(false);
+  showCouponDetails = signal(false);
   isLoading = signal(true);
   get cancelled(): BookingStatus { return BookingStatus.CANCELLED };
 
@@ -152,6 +153,21 @@ export class ProviderViewBookingDetailsComponents implements OnInit, OnDestroy {
 
   formateData(date: string): string {
     return formatFullDateWithTimeHelper(date);
+  }
+
+  copyBookingId(bookingId: string): void {
+    this.copyToClipboard(bookingId.toUpperCase(), 'Booking ID copied');
+  }
+
+  copyToClipboard(value: string, message: string): void {
+    if (!value || !navigator?.clipboard) return;
+    navigator.clipboard.writeText(value).then(() => {
+      this._toastr.success(message);
+    });
+  }
+
+  toggleCouponDetails(): void {
+    this.showCouponDetails.update(v => !v);
   }
 
   getBookingBadgeClass(status: string): string {
