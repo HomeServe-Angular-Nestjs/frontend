@@ -57,7 +57,7 @@ export class ProviderWalletComponent implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
-    this._sharedService.setProviderHeader('Wallet Overview');
+    this._sharedService.setProviderHeader('Wallet');
 
     this._debounceService.onSearch(700)
       .pipe(takeUntil(this._destroy$))
