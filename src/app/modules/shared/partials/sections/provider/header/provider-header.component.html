@@ -4,11 +4,14 @@
       <!-- Left Side - Menu Trigger (Mobile) + Page Title -->
       <div class="flex items-center gap-2.5 min-w-0">
         <button type="button" (click)="onMenuClick()" aria-label="Open navigation menu"
-          class="md:hidden inline-flex items-center justify-center h-9 w-9 -ml-1.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          class="md:hidden inline-flex items-center justify-center h-9 w-9 -ml-1.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-green-600">
           <i class="fas fa-bars text-base" aria-hidden="true"></i>
         </button>
         <h1 class="text-base sm:text-lg font-semibold text-slate-900 truncate">
-          {{ providerHeader$ | async }}
+          <ng-container *ngIf="(providerHeader$ | async) as headerTitle">
+            <span class="md:hidden">{{ headerTitle === 'Booking Management' ? 'Bookings' : headerTitle }}</span>
+            <span class="hidden md:inline">{{ headerTitle }}</span>
+          </ng-container>
         </h1>
       </div>
 
@@ -16,7 +19,7 @@
       <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
         <!-- Mobile Search Trigger -->
         <button type="button" (click)="toggleMobileSearch()" aria-label="Toggle search"
-          class="md:hidden inline-flex items-center justify-center h-9 w-9 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          class="md:hidden inline-flex items-center justify-center h-9 w-9 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-green-600">
           <i class="fas" [ngClass]="mobileSearchOpen ? 'fa-times' : 'fa-search'" aria-hidden="true"></i>
         </button>
 
@@ -26,7 +29,7 @@
           <input id="searchInput" type="text" placeholder="Search pages..." aria-label="Search" autocomplete="off"
             [formControl]="searchControl" (focus)="onSearchFocus()" (input)="onSearchInput()"
             (keydown)="onSearchKeydown($event)"
-            class="w-64 lg:w-72 pl-4 pr-10 py-2 text-sm text-slate-700 bg-slate-50 rounded-lg border border-slate-200 transition-colors focus:outline-none focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20" />
+            class="w-64 lg:w-72 pl-4 pr-10 py-2 text-sm text-slate-700 bg-slate-50 rounded-lg border border-slate-200 transition-colors focus:outline-none focus:bg-white focus:border-green-600 focus:ring-2 focus:ring-green-600/20" />
           <i class="fas fa-search absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"
             aria-hidden="true"></i>
 
@@ -41,7 +44,7 @@
               (mouseenter)="selectSearchItem(i)"
               (mousedown)="navigateToSearchItem()"
               class="block px-4 py-2 text-sm text-slate-700 cursor-pointer"
-              [ngClass]="{ 'bg-emerald-50 text-emerald-700 font-medium': i === selectedIndex }">
+              [ngClass]="{ 'bg-green-50 text-green-700 font-medium': i === selectedIndex }">
               {{ item.name }}
             </a>
           </div>
@@ -52,7 +55,7 @@
           class="inline-flex items-center justify-center h-9 w-9 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 relative transition-colors">
           <i class="fas fa-bell text-base" aria-hidden="true"></i>
           <span *ngIf="(unreadCount$ | async) as count"
-            class="absolute top-1 right-1 min-w-[16px] h-4 px-1 bg-red-500 text-white text-[10px] font-semibold leading-none rounded-full flex items-center justify-center ring-2 ring-white tabular-nums">
+            class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-semibold leading-none rounded-full flex items-center justify-center ring-2 ring-white tabular-nums">
             {{ count > 9 ? '9+' : count }}
           </span>
         </a>
@@ -66,7 +69,7 @@
         <input id="mobileSearchInput" type="text" placeholder="Search pages..." aria-label="Search pages" autocomplete="off"
           autofocus [formControl]="searchControl" (focus)="onSearchFocus()" (input)="onSearchInput()"
           (keydown)="onSearchKeydown($event)"
-          class="w-full pl-9 pr-4 py-2 text-sm text-slate-700 bg-slate-50 rounded-lg border border-slate-200 focus:outline-none focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20" />
+          class="w-full pl-9 pr-4 py-2 text-sm text-slate-700 bg-slate-50 rounded-lg border border-slate-200 focus:outline-none focus:bg-white focus:border-green-600 focus:ring-2 focus:ring-green-600/20" />
         <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"
           aria-hidden="true"></i>
       </div>
@@ -77,7 +80,7 @@
           (mouseenter)="selectSearchItem(i)"
           (mousedown)="navigateToSearchItem()"
           class="block px-4 py-2.5 text-sm text-slate-700 cursor-pointer"
-          [ngClass]="{ 'bg-emerald-50 text-emerald-700 font-medium': i === selectedIndex }">
+          [ngClass]="{ 'bg-green-50 text-green-700 font-medium': i === selectedIndex }">
           {{ item.name }}
         </a>
       </div>
