@@ -13,7 +13,8 @@ import { ANALYTICS_COLORS } from '../../../analytics/analytics.tokens';
         <app-analytics-chart-card
             title="Performance vs Platform"
             subtitle="Bookings compared against the platform average"
-            [height]="'standard'"
+            [height]="'medium'"
+            [scrollable]="true"
             [hasData]="monthTrendLineData.length > 0"
             emptyTitle="No comparison data"
             emptyMessage="Comparison will appear here once bookings are recorded.">
@@ -39,6 +40,7 @@ export class ProviderPerformanceComparisonChartComponent {
         this.monthTrendLineOptions = {
             tooltip: {
                 trigger: 'axis',
+                confine: true,
                 backgroundColor: 'rgba(255,255,255,0.95)',
                 borderColor: '#d1fae5',
                 borderWidth: 1,
@@ -61,16 +63,16 @@ export class ProviderPerformanceComparisonChartComponent {
             },
             legend: {
                 data: ['Your Performance', 'Platform Average'],
-                top: 10,
-                textStyle: { fontSize: 13, color: '#065f46', fontWeight: 600 },
-                itemGap: 20
+                top: 4,
+                textStyle: { fontSize: 11, color: '#065f46', fontWeight: 600 },
+                itemGap: 14
             },
-            grid: { top: 60, left: 60, right: 40, bottom: 50 },
+            grid: { top: 44, left: 10, right: 16, bottom: 14, containLabel: true },
             xAxis: {
                 type: 'category',
                 data: months,
                 axisLine: { lineStyle: { color: '#bbf7d0', width: 2 } },
-                axisLabel: { fontSize: 12, color: '#047857', fontWeight: 500 },
+                axisLabel: { fontSize: 11, color: '#047857', fontWeight: 500, interval: 0 },
                 axisTick: { show: false }
             },
             yAxis: {

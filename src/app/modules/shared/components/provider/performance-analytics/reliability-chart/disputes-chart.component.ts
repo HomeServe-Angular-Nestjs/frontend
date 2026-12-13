@@ -16,7 +16,8 @@ import { ANALYTICS_COLORS } from "../../../analytics/analytics.tokens";
         <app-analytics-chart-card
             title="Disputes"
             subtitle="Disputes by type, monthly"
-            [height]="'small'"
+            [height]="'medium'"
+            [scrollable]="true"
             [hasData]="disputesOptionsData.length > 0"
             emptyTitle="No dispute data"
             emptyMessage="Dispute analytics will appear here once disputes are recorded.">
@@ -67,22 +68,25 @@ export class ProviderPerformanceDisputesChartComponent {
         this.disputesOptions = {
             tooltip: {
                 trigger: 'axis',
+                confine: true,
                 axisPointer: { type: 'shadow' },
                 backgroundColor: 'rgba(255,255,255,0.95)',
                 borderColor: '#e5e7eb',
-                borderWidth: 1
+                borderWidth: 1,
+                textStyle: { fontSize: 12 }
             },
             legend: {
                 data: Object.values(ComplaintReason).map(reason => this._capitalizeFirstPipe.transform(reason)),
                 top: 0,
-                textStyle: { fontSize: 12, color: '#15803d' }
+                itemGap: 12,
+                textStyle: { fontSize: 11, color: '#15803d' }
             },
-            grid: { left: '3%', right: '4%', top: '15%', bottom: '10%', containLabel: true },
+            grid: { left: 10, right: 14, top: 34, bottom: 10, containLabel: true },
             xAxis: {
                 type: 'category',
                 data: months,
                 axisLine: { lineStyle: { color: '#15803d' } },
-                axisLabel: { color: '#15803d', fontSize: 12 }
+                axisLabel: { color: '#15803d', fontSize: 11, interval: 0 }
             },
             yAxis: {
                 type: 'value',

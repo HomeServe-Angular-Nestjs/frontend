@@ -28,7 +28,7 @@
                         title="What your data says"
                         subtitle="Automated takeaways derived from this month's performance">
                     </app-analytics-section-header>
-                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 md:gap-4">
                         <app-analytics-insight-card
                             *ngFor="let insight of insights"
                             [text]="insight.text"
@@ -41,7 +41,7 @@
 
             <!-- Ratings & Bookings -->
             <section role="region" aria-label="Ratings and Bookings">
-                <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-3 md:gap-6">
                     <app-performance-ratings [data]="bundle.bookings.trends"></app-performance-ratings>
                     <app-performance-bookings [data]="bundle.bookings.bookingOverview"></app-performance-bookings>
                 </div>
@@ -49,18 +49,18 @@
 
             <!-- Reliability Metrics -->
             <section role="region" aria-label="Reliability Metrics">
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-6">
                     <app-performance-response-time [data]="bundle.quality.responseTimeDistribution"></app-performance-response-time>
                     <app-performance-on-time-arrival [data]="bundle.quality.onTimeArrival"></app-performance-on-time-arrival>
                 </div>
-                <div class="mt-6">
+                <div class="mt-3 md:mt-6">
                     <app-performance-disputes [data]="bundle.quality.monthlyDisputeStats"></app-performance-disputes>
                 </div>
             </section>
 
             <!-- Performance Comparison -->
             <section role="region" aria-label="Performance Comparison">
-                <div class="space-y-6">
+                <div class="space-y-3 md:space-y-6">
                     <app-performance-comparison-overview [overViewData]="bundle.comparison.comparisonOverview"></app-performance-comparison-overview>
                     <app-performance-comparison [data]="bundle.comparison.comparisonStats"></app-performance-comparison>
                 </div>

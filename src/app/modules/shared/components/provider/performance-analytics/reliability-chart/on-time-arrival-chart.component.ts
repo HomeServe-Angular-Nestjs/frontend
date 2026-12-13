@@ -13,7 +13,8 @@ import { ANALYTICS_COLORS } from "../../../analytics/analytics.tokens";
         <app-analytics-chart-card
             title="On-Time Arrival Rate"
             subtitle="Monthly performance metrics"
-            [height]="'small'"
+            [height]="'medium'"
+            [scrollable]="true"
             [hasData]="onTimeArrivalOptionsData.length > 0"
             emptyTitle="No arrival data"
             emptyMessage="On-time arrival rate will appear here once bookings are recorded.">
@@ -42,17 +43,19 @@ export class ProviderPerformanceOnTimeArrivalChartComponent {
         this.onTimeArrivalOptions = {
             tooltip: {
                 trigger: 'axis',
+                confine: true,
                 formatter: '{b}: {c}%',
                 backgroundColor: 'rgba(255,255,255,0.95)',
                 borderColor: '#e5e7eb',
-                borderWidth: 1
+                borderWidth: 1,
+                textStyle: { fontSize: 12 }
             },
-            grid: { left: '10%', right: '10%', top: '15%', bottom: '15%' },
+            grid: { left: 10, right: 16, top: 16, bottom: 12, containLabel: true },
             xAxis: {
                 type: 'category',
                 data: months,
                 axisLine: { lineStyle: { color: '#e5e7eb' } },
-                axisLabel: { color: '#64748b', fontSize: 11 }
+                axisLabel: { color: '#64748b', fontSize: 11, interval: 0 }
             },
             yAxis: {
                 type: 'value',

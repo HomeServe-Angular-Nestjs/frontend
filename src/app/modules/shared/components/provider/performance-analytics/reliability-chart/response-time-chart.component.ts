@@ -14,7 +14,7 @@ import { ANALYTICS_COLORS } from '../../../analytics/analytics.tokens';
         <app-analytics-chart-card
             title="Response Time Distribution"
             subtitle="Monthly performance metrics"
-            [height]="'small'"
+            [height]="'medium'"
             [hasData]="responseTimeData.length > 0"
             emptyTitle="No response data"
             emptyMessage="Response time distribution will appear here once requests are recorded.">
@@ -53,30 +53,33 @@ export class ProviderPerformanceResponseTimeChartComponent {
         this.responseTimeOptions = {
             tooltip: {
                 trigger: 'item',
+                confine: true,
                 formatter: '{b}: {c} responses ({d}%)',
                 backgroundColor: 'rgba(255,255,255,0.95)',
                 borderColor: '#e5e7eb',
-                borderWidth: 1
+                borderWidth: 1,
+                textStyle: { fontSize: 12 }
             },
             legend: {
-                orient: 'vertical',
-                right: 10,
-                top: 'center',
+                orient: 'horizontal',
+                bottom: 0,
+                left: 'center',
+                itemGap: 10,
                 data: labels,
-                textStyle: { fontSize: 12, color: '#64748b' }
+                textStyle: { fontSize: 10, color: '#64748b' }
             },
             series: [{
                 name: 'Responses',
                 type: 'pie',
-                radius: ['45%', '75%'],
-                center: ['40%', '50%'],
+                radius: ['38%', '65%'],
+                center: ['50%', '42%'],
                 avoidLabelOverlap: this.responseTimeData.length === 5,
-                itemStyle: { borderRadius: 8, borderColor: '#fff', borderWidth: 3 },
+                itemStyle: { borderRadius: 8, borderColor: '#fff', borderWidth: 2 },
                 label: {
                     show: true,
                     position: 'outside',
-                    formatter: '{b}\n{d}%',
-                    fontSize: 11,
+                    formatter: '{d}%',
+                    fontSize: 10,
                     color: '#475569',
                     fontWeight: 'bold'
                 },

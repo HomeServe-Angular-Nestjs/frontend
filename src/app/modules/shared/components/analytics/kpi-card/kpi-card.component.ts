@@ -24,32 +24,31 @@ const TONE_ICON_CLASS: Record<KpiTone, string> = {
     standalone: true,
     imports: [CommonModule],
     template: `
-        <div class="group bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 border border-slate-200/80 shadow-sm transition-shadow duration-200 hover:shadow-md">
-            <div class="mb-2.5 sm:mb-3 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br shadow-sm"
-                        [ngClass]="iconColor || TONE_ICON_CLASS[tone]">
-                        <i class="{{ icon }} text-white text-xs sm:text-sm"></i>
-                    </div>
-                    <h3 class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 truncate">
-                        {{ label }}
-                    </h3>
+        <div class="group h-full bg-white rounded-2xl p-3 sm:p-4 border border-slate-200/80 shadow-sm transition-shadow duration-200 hover:shadow-md min-w-0 overflow-hidden flex flex-col justify-between gap-1.5">
+            <div class="flex items-center justify-between gap-1.5 min-w-0">
+                <div class="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg sm:rounded-xl bg-gradient-to-br shadow-sm"
+                    [ngClass]="iconColor || TONE_ICON_CLASS[tone]">
+                    <i class="{{ icon }} text-white text-[11px] sm:text-xs"></i>
                 </div>
-                <span *ngIf="badge" class="shrink-0 px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold"
+                <span *ngIf="badge" class="shrink-0 whitespace-nowrap px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold"
                     [ngClass]="badgeClass || TONE_BADGE_CLASS[tone]">
                     {{ badge }}
                 </span>
             </div>
 
+            <h3 class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 leading-snug">
+                {{ label }}
+            </h3>
+
             <div class="flex items-baseline gap-1 tabular-nums">
-                <span *ngIf="unit === '₹'" class="text-lg sm:text-2xl font-bold text-slate-900">₹</span>
-                <span class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">{{ value }}</span>
-                <span *ngIf="unit && unit !== '₹'" class="text-sm sm:text-base font-semibold text-emerald-700">{{ unit }}</span>
+                <span *ngIf="unit === '₹'" class="text-xl sm:text-2xl font-extrabold text-slate-900">₹</span>
+                <span class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 leading-tight">{{ value }}</span>
+                <span *ngIf="unit && unit !== '₹'" class="text-xs sm:text-base font-semibold text-emerald-700">{{ unit }}</span>
             </div>
 
-            <p *ngIf="description" class="mt-1.5 sm:mt-2 flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-500 truncate">
+            <p *ngIf="description" class="flex items-center gap-1.5 text-[11px] text-slate-500 leading-snug line-clamp-2 mt-auto">
                 <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0"></span>
-                <span class="truncate">{{ description }}</span>
+                <span class="min-w-0">{{ description }}</span>
             </p>
         </div>
     `,

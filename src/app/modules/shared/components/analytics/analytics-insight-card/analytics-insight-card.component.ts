@@ -26,13 +26,13 @@ const TONE_CLASS: Record<InsightTone, { box: string; icon: string; text: string 
     standalone: true,
     imports: [CommonModule],
     template: `
-        <div class="flex items-start gap-3 rounded-2xl p-4 ring-1"
+        <div class="flex items-start gap-2.5 md:gap-3 rounded-xl md:rounded-2xl p-2.5 md:p-4 ring-1 min-w-0"
             [ngClass]="classes.box" role="status">
-            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+            <div class="flex h-7 w-7 md:h-8 md:w-8 shrink-0 items-center justify-center rounded-full"
                 [ngClass]="classes.icon">
-                <i class="{{ icon }} text-sm"></i>
+                <i class="{{ icon }} text-xs md:text-sm"></i>
             </div>
-            <p class="text-sm leading-snug" [ngClass]="classes.text">{{ text }}</p>
+            <p class="text-xs md:text-sm leading-snug min-w-0 flex-1" [ngClass]="classes.text">{{ text }}</p>
         </div>
     `,
 })

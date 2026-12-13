@@ -126,6 +126,6 @@ export class ProviderPerformanceLayoutComponent implements OnInit {
     }
 
     ngOnInit(): void {
-        this._sharedService.setProviderHeader('Performance Analytics');
+        this._sharedService.setProviderHeader('Performance');
     }
 }
