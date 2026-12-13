@@ -18,7 +18,7 @@ import { ANALYTICS_COLORS } from '../../../analytics/analytics.tokens';
             [hasData]="responseTimeData.length > 0"
             emptyTitle="No response data"
             emptyMessage="Response time distribution will appear here once requests are recorded.">
-            <div echarts [options]="responseTimeOptions" class="h-full w-full"></div>
+            <div echarts [options]="responseTimeOptions" [autoResize]="true" class="h-full w-full min-w-0"></div>
         </app-analytics-chart-card>
     `,
 })
@@ -61,33 +61,37 @@ export class ProviderPerformanceResponseTimeChartComponent {
                 textStyle: { fontSize: 12 }
             },
             legend: {
+                type: 'scroll',
                 orient: 'horizontal',
                 bottom: 0,
                 left: 'center',
                 itemGap: 10,
+                itemWidth: 10,
+                itemHeight: 10,
                 data: labels,
                 textStyle: { fontSize: 10, color: '#64748b' }
             },
             series: [{
                 name: 'Responses',
                 type: 'pie',
-                radius: ['38%', '65%'],
-                center: ['50%', '42%'],
-                avoidLabelOverlap: this.responseTimeData.length === 5,
+                radius: ['42%', '68%'],
+                center: ['50%', '40%'],
+                avoidLabelOverlap: true,
                 itemStyle: { borderRadius: 8, borderColor: '#fff', borderWidth: 2 },
-                label: {
-                    show: true,
-                    position: 'outside',
-                    formatter: '{d}%',
-                    fontSize: 10,
-                    color: '#475569',
-                    fontWeight: 'bold'
-                },
+                label: { show: false, position: 'center' },
+                labelLine: { show: false },
                 emphasis: {
                     itemStyle: {
-                        shadowBlur: 15,
+                        shadowBlur: 12,
                         shadowOffsetX: 0,
-                        shadowColor: 'rgba(0,0,0,0.3)'
+                        shadowColor: 'rgba(0,0,0,0.25)'
+                    },
+                    label: {
+                        show: true,
+                        formatter: '{b}\n{d}%',
+                        fontSize: 12,
+                        fontWeight: 'bold',
+                        color: '#1e293b'
                     }
                 },
                 data: chartData

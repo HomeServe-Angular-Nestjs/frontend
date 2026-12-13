@@ -9,8 +9,8 @@ import { AnalyticsErrorStateComponent } from '../analytics-error-state/analytics
     standalone: true,
     imports: [CommonModule, AnalyticsSkeletonComponent, AnalyticsEmptyStateComponent, AnalyticsErrorStateComponent],
     template: `
-        <div class="min-h-screen bg-gradient-to-br from-emerald-50 via-green-50 to-lime-50">
-            <main class="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8 py-4 md:py-8 space-y-5 md:space-y-10 pb-24 min-w-0">
+        <div class="bg-white">
+            <main class="mx-auto max-w-7xl px-1 sm:px-3 lg:px-5 py-2.5 md:py-5 space-y-4 md:space-y-8 md:pb-6 min-w-0">
 
                 <!-- Loading -->
                 <app-analytics-skeleton *ngIf="status === 'loading'"

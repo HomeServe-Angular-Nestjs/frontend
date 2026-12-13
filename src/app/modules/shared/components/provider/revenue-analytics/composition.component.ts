@@ -15,11 +15,11 @@ import { ANALYTICS_SERIES } from '../../analytics/analytics.tokens';
         <app-analytics-chart-card
             title="Revenue Composition"
             subtitle="Revenue split by service category"
-            [height]="'standard'"
+            [height]="'medium'"
             [hasData]="compositionChartData.length > 0"
             emptyTitle="No composition data"
             emptyMessage="Revenue composition will appear here once transactions are recorded.">
-            <div echarts [options]="compositionOptions" class="h-full w-full"></div>
+            <div echarts [options]="compositionOptions" [autoResize]="true" class="h-full w-full min-w-0"></div>
         </app-analytics-chart-card>
     `,
 })
@@ -44,6 +44,7 @@ export class RevenueCompositionChartsComponent {
         this.compositionOptions = {
             tooltip: {
                 trigger: 'item',
+                confine: true,
                 formatter: (params) => {
                     const item = Array.isArray(params) ? params[0] : params;
                     return `${(item as any)?.name ?? ''}: ${this._currency.transform((item as any)?.value ?? 0)}`;
@@ -51,41 +52,43 @@ export class RevenueCompositionChartsComponent {
                 textStyle: { fontSize: 12 }
             },
             legend: {
-                orient: 'vertical',
-                left: 'left',
-                textStyle: { color: '#374151' }
+                type: 'scroll',
+                orient: 'horizontal',
+                bottom: 0,
+                left: 'center',
+                itemGap: 12,
+                itemWidth: 10,
+                itemHeight: 10,
+                textStyle: { color: '#374151', fontSize: 11 }
             },
             series: [
                 {
                     name: 'Revenue Source',
                     type: 'pie',
-                    radius: ['45%', '70%'],
-                    avoidLabelOverlap: false,
-                    itemStyle: { borderRadius: 10, borderColor: '#fff', borderWidth: 2 },
+                    radius: ['42%', '68%'],
+                    center: ['50%', '40%'],
+                    avoidLabelOverlap: true,
+                    itemStyle: { borderRadius: 8, borderColor: '#fff', borderWidth: 2 },
                     label: { show: false, position: 'center' },
                     emphasis: {
-                        label: { show: true, fontSize: 16, fontWeight: 'bold' }
+                        itemStyle: {
+                            shadowBlur: 10,
+                            shadowOffsetX: 0,
+                            shadowColor: 'rgba(0,0,0,0.25)'
+                        },
+                        label: {
+                            show: true,
+                            formatter: '{b}\n{d}%',
+                            fontSize: 12,
+                            fontWeight: 'bold',
+                            color: '#1e293b'
+                        }
                     },
                     labelLine: { show: false },
                     data,
                     color: ANALYTICS_SERIES
                 }
-            ],
-            emphasis: {
-                itemStyle: {
-                    shadowBlur: 10,
-                    shadowOffsetX: 0,
-                    shadowColor: 'rgba(0,0,0,0.3)'
-                },
-                label: { show: true, fontSize: 14, fontWeight: 'bold' }
-            },
-            label: {
-                show: true,
-                formatter: (params: any) => `${params.name}: ${this._currency.transform(params.value)}\n(${params.percent}%)`,
-                fontSize: 12,
-                color: '#374151'
-            },
-            labelLine: { show: true }
+            ]
         };
     }
 }

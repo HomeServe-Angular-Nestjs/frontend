@@ -16,11 +16,12 @@ import { ANALYTICS_COLORS } from '../../analytics/analytics.tokens';
         <app-analytics-chart-card
             title="Monthly Revenue Growth"
             subtitle="Revenue and month-over-month growth rate"
-            [height]="'standard'"
+            [height]="'medium'"
+            [scrollable]="true"
             [hasData]="chartData.length > 0"
             emptyTitle="No growth data"
             emptyMessage="Monthly growth will appear here once data is available.">
-            <div echarts [options]="chartOptions" class="h-full w-full"></div>
+            <div echarts [options]="chartOptions" [autoResize]="true" class="h-full w-full min-w-0"></div>
         </app-analytics-chart-card>
     `,
 })
@@ -48,6 +49,8 @@ export class RevenueEarningsForecastChartComponent {
         this.chartOptions = {
             tooltip: {
                 trigger: 'axis',
+                confine: true,
+                textStyle: { fontSize: 12 },
                 formatter: (params: TopLevelFormatterParams) => {
                     const p = Array.isArray(params) ? params : [params];
                     const rev = p[0]?.value ?? 0;
@@ -65,25 +68,29 @@ export class RevenueEarningsForecastChartComponent {
                 `;
                 }
             },
-            legend: { data: ['Revenue', 'Growth Rate'], top: 10 },
-            grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+            legend: { data: ['Revenue', 'Growth Rate'], top: 4, itemGap: 14, textStyle: { fontSize: 11 } },
+            grid: { left: 10, right: 14, top: 54, bottom: 10, containLabel: true },
             xAxis: {
                 type: 'category',
                 data: months,
                 axisLine: { lineStyle: { color: ANALYTICS_COLORS.axis } },
-                axisLabel: { color: ANALYTICS_COLORS.text },
+                axisLabel: { color: ANALYTICS_COLORS.text, fontSize: 10 },
             },
             yAxis: [
                 {
                     type: 'value',
                     name: 'Revenue (₹)',
                     position: 'left',
+                    nameTextStyle: { fontSize: 10, color: ANALYTICS_COLORS.text },
+                    axisLabel: { fontSize: 10, color: ANALYTICS_COLORS.text },
                     splitLine: { lineStyle: { type: 'dashed', color: ANALYTICS_COLORS.grid } }
                 },
                 {
                     type: 'value',
                     name: 'Growth (%)',
                     position: 'right',
+                    nameTextStyle: { fontSize: 10, color: ANALYTICS_COLORS.text },
+                    axisLabel: { fontSize: 10, color: ANALYTICS_COLORS.text },
                     splitLine: { lineStyle: { type: 'dashed', color: ANALYTICS_COLORS.grid } }
                 }
             ],

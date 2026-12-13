@@ -19,7 +19,7 @@ import { ANALYTICS_COLORS } from "../../../analytics/analytics.tokens";
             [hasData]="bookingStats.length > 0"
             emptyTitle="No booking data"
             emptyMessage="Bookings overview will appear here once data is available.">
-            <div echarts [options]="barChartOptions" class="h-full w-full"></div>
+            <div echarts [options]="barChartOptions" [autoResize]="true" class="h-full w-full min-w-0"></div>
         </app-analytics-chart-card>
     `,
 })
@@ -77,12 +77,12 @@ export class ProviderPerformanceBookingChartComponent {
                 itemGap: 14,
                 textStyle: { fontSize: 11, color: '#065f46' }
             },
-            grid: { left: 10, right: 14, bottom: 32, top: 24, containLabel: true },
+            grid: { left: 10, right: 14, bottom: 32, top: 34, containLabel: true },
             xAxis: {
                 type: 'category',
                 data: months,
                 axisLine: { lineStyle: { color: '#bbf7d0' } },
-                axisLabel: { color: '#047857', fontSize: 11, interval: 0 }
+                axisLabel: { color: '#047857', fontSize: 10 }
             },
             yAxis: {
                 type: 'value',

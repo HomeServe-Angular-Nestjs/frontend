@@ -120,6 +120,6 @@ export class ProviderRevenueAnalyticsComponent implements OnInit {
     }
 
     ngOnInit(): void {
-        this._sharedService.setProviderHeader('Revenue Analytics');
+        this._sharedService.setProviderHeader('Revenue');
     }
 }

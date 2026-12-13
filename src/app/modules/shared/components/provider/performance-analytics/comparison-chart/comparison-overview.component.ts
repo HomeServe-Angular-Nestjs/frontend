@@ -17,7 +17,7 @@ import { IComparisonOverviewData } from "../../../../../../core/models/analytics
                 </svg>
             </div>
             <div class="tabular-nums" [ngClass]="growthRateClass()"> {{growthRateLabel()}}%</div>
-            <p class="text-[11px] md:text-xs mt-1 truncate" [ngClass]="growthRateSubtextClass()">{{growthRateSubtext()}}</p> 
+            <p class="text-[11px] md:text-xs mt-1 leading-snug" [ngClass]="growthRateSubtextClass()">{{growthRateSubtext()}}</p> 
         </div>
 
         <!-- Monthly Trend -->
@@ -29,7 +29,7 @@ import { IComparisonOverviewData } from "../../../../../../core/models/analytics
                 </svg>
             </div>
             <div class="tabular-nums" [ngClass]="trendClass()"> {{trendArrows()}} {{monthlyTrend.growthPercentage.toFixed(0)}}%</div>
-            <p class="text-[11px] md:text-xs text-green-600 mt-1 truncate">
+            <p class="text-[11px] md:text-xs text-green-600 mt-1 leading-snug">
                 {{trendVerb()}} from {{monthNames[overViewData.monthlyTrend.previousMonth - 1]}} to {{monthNames[overViewData.monthlyTrend.currentMonth - 1]}}
             </p>
         </div>

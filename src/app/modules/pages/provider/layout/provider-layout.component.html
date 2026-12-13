@@ -1,4 +1,4 @@
-<div class="flex h-screen font-sans bg-slate-50/40">
+<div class="flex h-screen font-sans bg-white">
 
   <!-- Sidebar / Mobile Slide-Over Drawer -->
   <app-provider-sidebar #sidebar (collapsedChange)="onSidebarToggle($event)">
@@ -14,7 +14,7 @@
       <app-provider-header (menuClick)="sidebar.openMobile()"></app-provider-header>
     </div>
 
-    <div class="flex-1 overflow-y-auto px-4 py-4 pb-24 md:px-6 md:py-5 md:pb-6">
+    <div class="flex-1 overflow-y-auto px-2.5 py-3 pb-24 md:px-5 md:py-4 md:pb-6">
       <router-outlet></router-outlet>
     </div>
 

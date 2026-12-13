@@ -7,21 +7,32 @@ import { AnalyticsChartHeight, CHART_HEIGHT_CLASS, CARD_CLASS } from "../analyti
     selector: 'app-analytics-chart-card',
     standalone: true,
     imports: [CommonModule, AnalyticsEmptyStateComponent],
+    styles: [`
+        :host {
+            display: block;
+            min-width: 0;
+            max-width: 100%;
+        }
+        :host ::ng-deep [_echarts_instance_] {
+            height: 100% !important;
+            width: 100% !important;
+        }
+    `],
     template: `
         <div class="{{ CARD_CLASS }} p-3 sm:p-5 rounded-2xl min-w-0 w-full overflow-hidden">
-            <div class="mb-3 md:mb-5 flex items-start justify-between gap-3">
+            <div class="mb-3 md:mb-5 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5 sm:gap-3">
                 <div class="min-w-0 flex-1">
                     <h3 class="text-base md:text-lg font-bold text-slate-900 leading-snug">{{ title }}</h3>
-                    <p *ngIf="subtitle" class="hidden md:block mt-1 text-sm text-slate-500">{{ subtitle }}</p>
+                    <p *ngIf="subtitle" class="mt-0.5 text-xs md:text-sm text-slate-500 leading-snug">{{ subtitle }}</p>
                 </div>
-                <ng-content select="[app-analytics-toolbar]"></ng-content>
+                <div class="min-w-0 shrink-0">
+                    <ng-content select="[app-analytics-toolbar]"></ng-content>
+                </div>
             </div>
 
             <ng-container *ngIf="!isLoading && hasData">
-                <div class="w-full" [ngClass]="[heightClass, scrollable ? 'overflow-x-auto no-scrollbar' : 'min-w-0 overflow-hidden']">
-                    <div class="w-full h-full" [ngClass]="scrollable ? 'min-w-[480px] sm:min-w-[540px] md:min-w-0' : 'min-w-0'">
-                        <ng-content></ng-content>
-                    </div>
+                <div class="w-full min-w-0 overflow-hidden" [ngClass]="heightClass">
+                    <ng-content></ng-content>
                 </div>
             </ng-container>
 

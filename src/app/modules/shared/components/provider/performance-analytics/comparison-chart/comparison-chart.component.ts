@@ -18,7 +18,7 @@ import { ANALYTICS_COLORS } from '../../../analytics/analytics.tokens';
             [hasData]="monthTrendLineData.length > 0"
             emptyTitle="No comparison data"
             emptyMessage="Comparison will appear here once bookings are recorded.">
-            <div echarts [options]="monthTrendLineOptions" class="h-full w-full"></div>
+            <div echarts [options]="monthTrendLineOptions" [autoResize]="true" class="h-full w-full min-w-0"></div>
         </app-analytics-chart-card>
     `,
 })
@@ -63,25 +63,28 @@ export class ProviderPerformanceComparisonChartComponent {
             },
             legend: {
                 data: ['Your Performance', 'Platform Average'],
-                top: 4,
+                top: 0,
+                itemWidth: 12,
+                itemHeight: 8,
                 textStyle: { fontSize: 11, color: '#065f46', fontWeight: 600 },
                 itemGap: 14
             },
-            grid: { top: 44, left: 10, right: 16, bottom: 14, containLabel: true },
+            grid: { top: 48, left: 10, right: 14, bottom: 10, containLabel: true },
             xAxis: {
                 type: 'category',
                 data: months,
-                axisLine: { lineStyle: { color: '#bbf7d0', width: 2 } },
-                axisLabel: { fontSize: 11, color: '#047857', fontWeight: 500, interval: 0 },
+                axisLine: { lineStyle: { color: '#bbf7d0', width: 1.5 } },
+                axisLabel: { fontSize: 10, color: '#047857', fontWeight: 500, hideOverlap: true },
                 axisTick: { show: false }
             },
             yAxis: {
                 type: 'value',
                 name: 'Bookings',
-                nameTextStyle: { color: '#047857', fontSize: 13, fontWeight: 600 },
-                axisLine: { show: true, lineStyle: { color: '#bbf7d0', width: 2 } },
+                minInterval: 1,
+                nameTextStyle: { color: '#047857', fontSize: 10, fontWeight: 600 },
+                axisLine: { show: true, lineStyle: { color: '#bbf7d0', width: 1.5 } },
                 splitLine: { lineStyle: { color: '#d1fae5', type: 'dashed' } },
-                axisLabel: { color: '#047857', fontSize: 12, fontWeight: 500 }
+                axisLabel: { color: '#047857', fontSize: 10, fontWeight: 500 }
             },
             series: [
                 {
@@ -91,19 +94,14 @@ export class ProviderPerformanceComparisonChartComponent {
                     smooth: true,
                     lineStyle: {
                         color: ANALYTICS_COLORS.provider,
-                        width: 4,
-                        shadowColor: 'rgba(16,185,129,0.3)',
-                        shadowBlur: 10,
-                        shadowOffsetY: 5
+                        width: 2.5
                     },
                     symbol: 'circle',
-                    symbolSize: 10,
+                    symbolSize: 6,
                     itemStyle: {
                         color: ANALYTICS_COLORS.provider,
                         borderColor: '#fff',
-                        borderWidth: 3,
-                        shadowColor: 'rgba(16,185,129,0.5)',
-                        shadowBlur: 8
+                        borderWidth: 2
                     },
                     emphasis: { scale: true, focus: 'series' },
                     areaStyle: {
@@ -111,34 +109,22 @@ export class ProviderPerformanceComparisonChartComponent {
                             type: 'linear',
                             x: 0, y: 0, x2: 0, y2: 1,
                             colorStops: [
-                                { offset: 0, color: 'rgba(16,185,129,0.25)' },
+                                { offset: 0, color: 'rgba(16,185,129,0.22)' },
                                 { offset: 1, color: 'rgba(16,185,129,0.02)' }
                             ]
                         }
                     },
-                    label: {
-                        show: true,
-                        position: 'top',
-                        formatter: '{c}',
-                        fontSize: 11,
-                        fontWeight: 'bold',
-                        color: '#065f46',
-                        backgroundColor: '#d1fae5',
-                        padding: [4, 8],
-                        borderRadius: 6,
-                        borderColor: ANALYTICS_COLORS.provider,
-                        borderWidth: 1
-                    }
+                    label: { show: false }
                 },
                 {
                     name: 'Platform Average',
                     type: 'line',
                     data: platformAvgData,
                     smooth: true,
-                    lineStyle: { type: 'dashed', color: ANALYTICS_COLORS.providerSoft, width: 3 },
+                    lineStyle: { type: 'dashed', color: ANALYTICS_COLORS.providerSoft, width: 2 },
                     symbol: 'circle',
-                    symbolSize: 7,
-                    itemStyle: { color: '#a7f3d0', borderColor: '#fff', borderWidth: 2 },
+                    symbolSize: 5,
+                    itemStyle: { color: '#a7f3d0', borderColor: '#fff', borderWidth: 1.5 },
                     emphasis: { scale: true },
                     label: { show: false }
                 }

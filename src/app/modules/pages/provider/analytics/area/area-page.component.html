@@ -28,7 +28,7 @@
                         title="What your areas say"
                         subtitle="Automated takeaways derived from this month's area performance">
                     </app-analytics-section-header>
-                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 md:gap-4">
                         <app-analytics-insight-card
                             *ngFor="let insight of insights"
                             [text]="insight.text"
@@ -41,7 +41,7 @@
 
             <!-- Service Demand -->
             <section role="region" aria-label="Service Demand by Area">
-                <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-3 md:gap-6">
                     <app-area-service-demand-chart [data]="bundle.demand.serviceDemand"></app-area-service-demand-chart>
                     <app-top-areas-revenue [data]="bundle.revenue.topAreas"></app-top-areas-revenue>
                 </div>

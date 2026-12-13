@@ -21,7 +21,7 @@ import { ANALYTICS_COLORS } from "../../../analytics/analytics.tokens";
             [hasData]="disputesOptionsData.length > 0"
             emptyTitle="No dispute data"
             emptyMessage="Dispute analytics will appear here once disputes are recorded.">
-            <div echarts [options]="disputesOptions" class="h-full w-full"></div>
+            <div echarts [options]="disputesOptions" [autoResize]="true" class="h-full w-full min-w-0"></div>
         </app-analytics-chart-card>
     `,
 })
@@ -76,17 +76,20 @@ export class ProviderPerformanceDisputesChartComponent {
                 textStyle: { fontSize: 12 }
             },
             legend: {
+                type: 'scroll',
                 data: Object.values(ComplaintReason).map(reason => this._capitalizeFirstPipe.transform(reason)),
                 top: 0,
                 itemGap: 12,
+                itemWidth: 10,
+                itemHeight: 10,
                 textStyle: { fontSize: 11, color: '#15803d' }
             },
-            grid: { left: 10, right: 14, top: 34, bottom: 10, containLabel: true },
+            grid: { left: 10, right: 14, top: 38, bottom: 10, containLabel: true },
             xAxis: {
                 type: 'category',
                 data: months,
                 axisLine: { lineStyle: { color: '#15803d' } },
-                axisLabel: { color: '#15803d', fontSize: 11, interval: 0 }
+                axisLabel: { color: '#15803d', fontSize: 10 }
             },
             yAxis: {
                 type: 'value',

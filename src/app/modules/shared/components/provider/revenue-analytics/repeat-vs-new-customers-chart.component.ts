@@ -13,11 +13,12 @@ import { ANALYTICS_COLORS } from '../../analytics/analytics.tokens';
         <app-analytics-chart-card
             title="Repeat vs New Customers"
             subtitle="Monthly split of new and returning clients"
-            [height]="'small'"
+            [height]="'medium'"
+            [scrollable]="true"
             [hasData]="chartData.length > 0"
             emptyTitle="No customer data"
             emptyMessage="Customer breakdown will appear here once bookings are recorded.">
-            <div echarts [options]="chartOption" class="h-full w-full"></div>
+            <div echarts [options]="chartOption" [autoResize]="true" class="h-full w-full min-w-0"></div>
         </app-analytics-chart-card>
     `,
 })
@@ -47,6 +48,8 @@ export class RevenueRepeatVsNewCustomersChartComponent {
         this.chartOption = {
             tooltip: {
                 trigger: 'axis',
+                confine: true,
+                textStyle: { fontSize: 12 },
                 axisPointer: { type: 'shadow' },
                 formatter: (params: any) => {
                     const newC = params.find((p: any) => p.seriesName === 'New Clients');
@@ -63,14 +66,15 @@ export class RevenueRepeatVsNewCustomersChartComponent {
             legend: {
                 data: ['New Clients', 'Returning Clients'],
                 bottom: 0,
+                itemGap: 14,
                 icon: 'roundRect',
-                textStyle: { color: ANALYTICS_COLORS.text }
+                textStyle: { color: ANALYTICS_COLORS.text, fontSize: 11 }
             },
             grid: {
-                top: 20,
-                left: '3%',
-                right: '4%',
-                bottom: '15%',
+                top: 34,
+                left: 10,
+                right: 14,
+                bottom: 32,
                 containLabel: true
             },
             xAxis: {
@@ -78,11 +82,14 @@ export class RevenueRepeatVsNewCustomersChartComponent {
                 data: months,
                 axisTick: { alignWithLabel: true },
                 axisLine: { lineStyle: { color: ANALYTICS_COLORS.axis } },
-                axisLabel: { color: ANALYTICS_COLORS.text },
+                axisLabel: { color: ANALYTICS_COLORS.text, fontSize: 10, hideOverlap: true },
             },
             yAxis: {
                 type: 'value',
                 name: 'Customers',
+                minInterval: 1,
+                nameTextStyle: { fontSize: 10, color: ANALYTICS_COLORS.text },
+                axisLabel: { fontSize: 10, color: ANALYTICS_COLORS.text },
                 axisLine: { show: false },
                 splitLine: { lineStyle: { color: ANALYTICS_COLORS.grid } }
             },

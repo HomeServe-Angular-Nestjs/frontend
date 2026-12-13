@@ -18,7 +18,7 @@ import { ANALYTICS_COLORS } from "../../../analytics/analytics.tokens";
             [hasData]="onTimeArrivalOptionsData.length > 0"
             emptyTitle="No arrival data"
             emptyMessage="On-time arrival rate will appear here once bookings are recorded.">
-            <div echarts [options]="onTimeArrivalOptions" class="h-full w-full"></div>
+            <div echarts [options]="onTimeArrivalOptions" [autoResize]="true" class="h-full w-full min-w-0"></div>
         </app-analytics-chart-card>
     `,
 })
@@ -55,7 +55,7 @@ export class ProviderPerformanceOnTimeArrivalChartComponent {
                 type: 'category',
                 data: months,
                 axisLine: { lineStyle: { color: '#e5e7eb' } },
-                axisLabel: { color: '#64748b', fontSize: 11, interval: 0 }
+                axisLabel: { color: '#64748b', fontSize: 10 }
             },
             yAxis: {
                 type: 'value',

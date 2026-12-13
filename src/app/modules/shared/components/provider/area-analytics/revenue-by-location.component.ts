@@ -15,12 +15,12 @@ import { ANALYTICS_COLORS } from '../../analytics/analytics.tokens';
     template: `
         <app-analytics-chart-card
             title="Revenue by Location"
-            subtitle="Identifies where your revenue originates geographically"
-            [height]="'large'"
+            subtitle="This month (or last month if none)"
+            [height]="'medium'"
             [hasData]="locationData.length > 0"
             emptyTitle="No location data"
             emptyMessage="Revenue by location will appear here once bookings are recorded.">
-            <div echarts [options]="chartOption" class="h-full w-full"></div>
+            <div echarts [options]="chartOption" [autoResize]="true" class="h-full w-full min-w-0"></div>
         </app-analytics-chart-card>
     `,
 })
@@ -42,13 +42,14 @@ export class RevenueByLocationComponent {
         const sorted = [...data];
 
         const locations = sorted.map(d => d.locationName);
-        const revenues = sorted.map(d => d.totalRevenue);
-        const growthColors = sorted.map(d => d.changePct >= 0 ? ANALYTICS_COLORS.positive : ANALYTICS_COLORS.negative);
-        const growthIcons = sorted.map(d => d.changePct >= 0 ? '↑' : '↓');
+        const revenues = sorted.map(d => d.totalRevenue ?? (d as any).previousRevenue ?? 0);
+        const growthColors = sorted.map(d => (d.changePct ?? 0) >= 0 ? ANALYTICS_COLORS.positive : ANALYTICS_COLORS.negative);
+        const growthIcons = sorted.map(d => d.changePct == null ? '' : (d.changePct >= 0 ? '↑' : '↓'));
 
         return {
             tooltip: {
                 trigger: 'axis',
+                confine: true,
                 axisPointer: { type: 'shadow' },
                 backgroundColor: '#222',
                 borderColor: '#444',
@@ -58,22 +59,28 @@ export class RevenueByLocationComponent {
                 formatter: (params: any) => {
                     const idx = params[0].dataIndex;
                     const d = sorted[idx];
+                    const rev = revenues[idx];
+                    const periodLabel = d.totalRevenue == null && (d as any).previousRevenue != null ? 'Last Month' : 'This Month';
+                    const changeHtml = d.changePct != null
+                        ? `<br/><span style="color:${growthColors[idx]}">${growthIcons[idx]} ${Math.abs(d.changePct)}%</span>`
+                        : '';
                     return `
           <div style="line-height:1.4">
             <strong>${d.locationName.split(',')[3] ?? d.locationName}</strong><br/>
-            ${this._currency.transform(d.totalRevenue)}<br/>
-            <span style="color:${growthColors[idx]}">${growthIcons[idx]} ${Math.abs(d.changePct)}%</span>
+            ${periodLabel}: ${this._currency.transform(rev)}${changeHtml}
           </div>
         `;
                 }
             },
-            grid: { left: 130, right: 20, top: 30, bottom: 50 },
+            grid: { left: 8, right: 56, top: 12, bottom: 28, containLabel: true },
             xAxis: {
                 type: 'value',
                 name: 'Revenue (₹)',
-                axisLabel: { color: '#555', fontWeight: 500, fontSize: 11 },
+                nameLocation: 'middle',
+                nameGap: 20,
+                axisLabel: { color: '#555', fontWeight: 500, fontSize: 10, hideOverlap: true },
                 splitLine: { lineStyle: { type: 'dashed', color: '#E5E7EB' } },
-                nameTextStyle: { fontSize: 11, color: '#666' }
+                nameTextStyle: { fontSize: 10, color: '#666' }
             },
             yAxis: {
                 type: 'category',
@@ -83,6 +90,8 @@ export class RevenueByLocationComponent {
                     color: '#444',
                     fontWeight: 500,
                     fontSize: 11,
+                    width: 85,
+                    overflow: 'truncate',
                     formatter: (name: string) => name.split(',')[3] ?? name
                 },
                 axisLine: { show: false },
@@ -92,13 +101,15 @@ export class RevenueByLocationComponent {
                 {
                     type: 'bar',
                     data: revenues,
-                    barWidth: 30,
+                    barWidth: 18,
                     label: {
                         show: true,
                         position: 'right',
                         formatter: (params: any) => {
                             const idx = params.dataIndex;
-                            return `${this._currency.transform(params.value)} ${growthIcons[idx]}`;
+                            const d = sorted[idx];
+                            const suffix = d.totalRevenue == null && (d as any).previousRevenue != null ? ' (Last mo)' : '';
+                            return `${this._currency.transform(params.value)}${suffix} ${growthIcons[idx]}`.trim();
                         },
                         color: '#111',
                         fontWeight: 500,
