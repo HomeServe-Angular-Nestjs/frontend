@@ -1,110 +1,160 @@
-<div class="notification-container">
-    <header class="notification-header">
-        <div class="header-content">
-            <h1>Notifications</h1>
-            <p>Stay updated with your latest activities and system alerts</p>
+<div class="max-w-4xl mx-auto pb-24 md:pb-6">
+
+    <!-- Header & Bulk Actions -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+            <h1 class="text-xl font-bold text-slate-900">Notifications</h1>
+            <p class="text-xs text-slate-500 mt-0.5">Stay updated on bookings and activity</p>
         </div>
 
-        <div class="header-actions">
-            <button class="btn-outline" (click)="markAllAsRead()" [disabled]="notifications().length === 0">
-                <i class="fas fa-check-double"></i> Mark all as read
+        <div class="flex items-center gap-2 shrink-0">
+            <button type="button" (click)="markAllAsRead()" [disabled]="notifications().length === 0"
+                class="h-9 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 whitespace-nowrap inline-flex items-center gap-1.5 transition-colors disabled:opacity-45 disabled:cursor-not-allowed">
+                <i class="fas fa-check-double text-[11px]" aria-hidden="true"></i>
+                <span>Mark all read</span>
             </button>
 
-            <button class="btn-danger-outline" (click)="clearAll()" [disabled]="notifications().length === 0">
-                <i class="fas fa-trash-alt"></i> Clear all
+            <button type="button" (click)="clearAll()" [disabled]="notifications().length === 0"
+                class="h-9 px-3 rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-xs font-medium text-red-600 whitespace-nowrap inline-flex items-center gap-1.5 transition-colors disabled:opacity-45 disabled:cursor-not-allowed">
+                <i class="fas fa-trash-alt text-[11px]" aria-hidden="true"></i>
+                <span>Clear all</span>
             </button>
         </div>
     </header>
 
-    <!-- Filters -->
-    <div class="notification-filters">
-        <button [class.active]="activeFilter() === 'all'" (click)="setFilter('all')">
-            All <span>{{ notifications().length }}</span>
+    <!-- Filter Pills -->
+    <div class="flex items-center gap-2 my-3 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+        <button type="button" (click)="setFilter('all')"
+            [ngClass]="activeFilter() === 'all' ? 'bg-green-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+            class="whitespace-nowrap text-xs font-semibold px-3.5 py-1.5 rounded-full tabular-nums transition-colors shrink-0">
+            All ({{ notifications().length }})
         </button>
 
-        <button [class.active]="activeFilter() === NotificationType.SYSTEM"
-            (click)="setFilter(NotificationType.SYSTEM)">
-            System <span>{{ getUnreadCount(NotificationType.SYSTEM) }}</span>
+        <button type="button" (click)="setFilter('unread')"
+            [ngClass]="activeFilter() === 'unread' ? 'bg-green-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+            class="whitespace-nowrap text-xs font-semibold px-3.5 py-1.5 rounded-full tabular-nums transition-colors shrink-0">
+            Unread ({{ getUnreadCount() }})
         </button>
 
-        <button [class.active]="activeFilter() === NotificationType.EVENT" (click)="setFilter(NotificationType.EVENT)">
-            Events <span>{{ getUnreadCount(NotificationType.EVENT) }}</span>
+        <button type="button" (click)="setFilter(NotificationType.SYSTEM)"
+            [ngClass]="activeFilter() === NotificationType.SYSTEM ? 'bg-green-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+            class="whitespace-nowrap text-xs font-semibold px-3.5 py-1.5 rounded-full tabular-nums transition-colors shrink-0">
+            System ({{ getUnreadCount(NotificationType.SYSTEM) }})
+        </button>
+
+        <button type="button" (click)="setFilter(NotificationType.EVENT)"
+            [ngClass]="activeFilter() === NotificationType.EVENT ? 'bg-green-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+            class="whitespace-nowrap text-xs font-semibold px-3.5 py-1.5 rounded-full tabular-nums transition-colors shrink-0">
+            Events ({{ getUnreadCount(NotificationType.EVENT) }})
         </button>
     </div>
 
     <!-- List -->
-    <div class="notification-list" [class.loading]="loading$ | async">
-
+    <div>
         <!-- Loading -->
         <ng-container *ngIf="loading$ | async; else content">
-            <div class="loading-state">
-                <div class="spinner"></div>
-                <p>Fetching notifications...</p>
+            <div class="space-y-2 animate-pulse">
+                <div *ngFor="let _ of [0,1,2,3]" class="p-3.5 rounded-2xl border border-slate-200/80 bg-white space-y-2.5">
+                    <div class="flex items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-slate-200 shrink-0"></div>
+                            <div class="h-4 w-36 bg-slate-200 rounded"></div>
+                        </div>
+                        <div class="h-3 w-16 bg-slate-200 rounded"></div>
+                    </div>
+                    <div class="h-3 w-full bg-slate-200 rounded"></div>
+                </div>
             </div>
         </ng-container>
 
         <!-- Content -->
         <ng-template #content>
-
             <ng-container *ngIf="filteredNotifications.length > 0; else empty">
+                <div class="space-y-2">
+                    <div *ngFor="let notification of filteredNotifications; trackBy: trackById"
+                        (click)="handleNotificationClick(notification)"
+                        [ngClass]="!notification.isRead ? 'bg-green-50/40 border-green-200/80' : 'bg-white border-slate-200/80 hover:bg-slate-50/60'"
+                        class="p-3.5 rounded-2xl border cursor-pointer transition-colors">
 
-                <div *ngFor="let notification of filteredNotifications; trackBy: trackById" class="notification-item"
-                    [class.unread]="!notification.isRead" (click)="handleNotificationClick(notification)">
+                        <!-- Top Line: Icon + Title + Timestamp -->
+                        <div class="flex items-center justify-between gap-2.5">
+                            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                                <div class="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center text-sm"
+                                    [ngClass]="{
+                                        'bg-slate-100 text-slate-600': notification.type === NotificationType.SYSTEM,
+                                        'bg-green-100 text-green-700': notification.type === NotificationType.EVENT,
+                                        'bg-amber-100 text-amber-700': notification.type === NotificationType.REMINDER,
+                                        'bg-blue-100 text-blue-600': notification.type !== NotificationType.SYSTEM && notification.type !== NotificationType.EVENT && notification.type !== NotificationType.REMINDER
+                                    }">
+                                    <ng-container [ngSwitch]="notification.type">
+                                        <i *ngSwitchCase="NotificationType.SYSTEM" class="fas fa-cog"></i>
+                                        <i *ngSwitchCase="NotificationType.EVENT" class="fas fa-calendar-alt"></i>
+                                        <i *ngSwitchCase="NotificationType.REMINDER" class="fas fa-clock"></i>
+                                        <i *ngSwitchDefault class="fas fa-bell"></i>
+                                    </ng-container>
+                                </div>
 
-                    <div class="notification-icon" [ngClass]="notification.type">
-                        <ng-container [ngSwitch]="notification.type">
-                            <i *ngSwitchCase="NotificationType.SYSTEM" class="fas fa-cog"></i>
-                            <i *ngSwitchCase="NotificationType.EVENT" class="fas fa-calendar-alt"></i>
-                            <i *ngSwitchCase="NotificationType.REMINDER" class="fas fa-clock"></i>
-                            <i *ngSwitchDefault class="fas fa-bell"></i>
-                        </ng-container>
-                    </div>
+                                <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                                    <h3 class="text-sm font-semibold text-slate-900 truncate">{{ notification.title }}</h3>
+                                    <span *ngIf="!notification.isRead" class="w-2 h-2 rounded-full bg-green-600 shrink-0"></span>
+                                </div>
+                            </div>
 
-                    <div class="notification-content">
-                        <div class="notification-meta">
-                            <span class="type-badge">{{ notification.type }}</span>
-                            <span class="time">{{ notification.createdAt | date:'short' }}</span>
+                            <span class="text-[11px] text-slate-400 tabular-nums whitespace-nowrap shrink-0">
+                                {{ notification.createdAt | date:'short' }}
+                            </span>
                         </div>
 
-                        <h3 class="notification-title">{{ notification.title }}</h3>
-                        <p class="notification-message">{{ notification.message }}</p>
+                        <!-- Description -->
+                        <p class="text-xs text-slate-600 line-clamp-2 mt-1.5 leading-relaxed break-words">
+                            {{ notification.message }}
+                        </p>
 
-                        <div class="notification-item-actions">
-                            <button *ngIf="!notification.isRead" class="btn-text"
-                                (click)="markAsRead(notification.id); $event.stopPropagation()">
-                                Mark as read
-                            </button>
+                        <!-- Action Row -->
+                        <div class="flex items-center justify-between gap-3 mt-2.5 pt-2 border-t border-slate-100">
+                            <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                                {{ notification.type }}
+                            </span>
 
-                            <button class="btn-text-danger"
-                                (click)="deleteNotification(notification.id); $event.stopPropagation()">
-                                Delete
-                            </button>
+                            <div class="flex items-center gap-3 shrink-0">
+                                <button type="button" *ngIf="!notification.isRead"
+                                    (click)="markAsRead(notification.id); $event.stopPropagation()"
+                                    class="text-xs font-medium text-green-700 hover:text-green-800 whitespace-nowrap transition-colors">
+                                    Mark read
+                                </button>
+
+                                <button type="button"
+                                    (click)="deleteNotification(notification.id); $event.stopPropagation()"
+                                    class="text-xs font-medium text-red-600 hover:text-red-700 whitespace-nowrap transition-colors">
+                                    Delete
+                                </button>
+                            </div>
                         </div>
                     </div>
-
-                    <div class="unread-dot" *ngIf="!notification.isRead"></div>
                 </div>
-
             </ng-container>
 
             <!-- Load More -->
-            <div class="load-more-container" *ngIf="hasMore() && !(loading$ | async)">
-                <button class="load-more-btn" (click)="loadMore()">
-                    <i class="fas fa-sync-alt"></i> Load More
+            <div *ngIf="hasMore() && !(loading$ | async)" class="mt-3">
+                <button type="button" (click)="loadMore()"
+                    class="w-full h-11 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 flex items-center justify-center gap-2 transition-colors">
+                    <i class="fas fa-sync-alt text-xs" aria-hidden="true"></i>
+                    <span>Load More</span>
                 </button>
             </div>
 
             <!-- Empty -->
             <ng-template #empty>
-                <div class="empty-state">
-                    <div class="empty-icon">
-                        <i class="fas fa-bell-slash"></i>
+                <div class="flex flex-col items-center justify-center text-center py-14 px-4 bg-white rounded-2xl border border-dashed border-slate-200 mt-2">
+                    <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mb-3 text-slate-400">
+                        <i class="fas fa-bell-slash text-lg"></i>
                     </div>
-                    <h3>No notifications found</h3>
-                    <p>When you receive alerts or updates, they will appear here.</p>
+                    <h3 class="text-sm font-semibold text-slate-800">No notifications found</h3>
+                    <p class="text-xs text-slate-500 mt-1 max-w-xs">
+                        When you receive alerts or updates, they will appear here.
+                    </p>
                 </div>
             </ng-template>
-
         </ng-template>
     </div>
 </div>
