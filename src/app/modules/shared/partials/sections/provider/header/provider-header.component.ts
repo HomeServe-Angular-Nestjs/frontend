@@ -6,6 +6,7 @@ import { SharedDataService } from '../../../../../../core/services/public/shared
 import { Store } from '@ngrx/store';
 import { Subject, takeUntil } from 'rxjs';
 import { selectTotalUnReadNotificationCount } from '../../../../../../store/notification/notification.selector';
+import { selectProvider } from '../../../../../../store/provider/provider.selector';
 import { notificationAction } from '../../../../../../store/notification/notification.action';
 
 interface ISearchItem {
@@ -30,6 +31,8 @@ export class ProviderHeaderComponent implements OnInit, OnDestroy {
     .pipe(takeUntil(this._destroy$));
 
   readonly unreadCount$ = this._store.select(selectTotalUnReadNotificationCount);
+  readonly provider$ = this._store.select(selectProvider);
+  avatarError = false;
 
   readonly searchControl = new FormControl('');
   searchOpen = false;
