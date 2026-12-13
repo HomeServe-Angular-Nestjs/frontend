@@ -11,10 +11,18 @@ export interface ISocketError {
 }
 
 export abstract class BaseSocketService {
+  private static _authToken: string | null = null;
   protected readonly _toastr = inject(ToastNotificationService);
   protected socket: Socket | null = null;
   protected readonly _socketUrl = SOCKET_URL;
   protected abstract namespace: string;
+
+  protected setAuthToken(token?: string | null): void {
+    BaseSocketService._authToken = token || null;
+    if (this.socket) {
+      this.socket.auth = token ? { token } : {};
+    }
+  }
 
   connect(): void {
     if (this.socket && this.socket.connected) {
@@ -27,6 +35,7 @@ export abstract class BaseSocketService {
         withCredentials: true,
         transports: ['websocket'],
         forceNew: true,
+        ...(BaseSocketService._authToken ? { auth: { token: BaseSocketService._authToken } } : {}),
       });
 
       this.socket.on('connect', () => {
@@ -42,6 +51,10 @@ export abstract class BaseSocketService {
       // this.socket.onAny((event, ...args) => {
       //     console.log("📩 Event received:", event, args);
       // });
+    }
+
+    if (BaseSocketService._authToken) {
+      this.socket.auth = { token: BaseSocketService._authToken };
     }
 
     this.socket.connect();

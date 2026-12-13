@@ -60,13 +60,15 @@ export class NotificationSocketService extends BaseSocketService {
         this._refreshInProgress = true;
 
         try {
-            await retryTransientSocketRefresh(() => lastValueFrom(this._refreshAccessToken()));
+            const res = await retryTransientSocketRefresh(() => lastValueFrom(this._refreshAccessToken()));
+            this.setAuthToken(res?.token);
             console.log('[NotificationSocket] Token refreshed successfully. Reconnecting socket...');
             this.socket?.connect();
         } catch (error) {
             console.error('[NotificationSocket] Token refresh failed:', error);
             this.socket?.disconnect();
             if (isUnauthorizedSocketRefreshError(error)) {
+                this.setAuthToken(null);
                 this._store.dispatch(authActions.logout({
                     fromInterceptor: true,
                     message: error.message,
@@ -119,42 +121,42 @@ export class NotificationSocketService extends BaseSocketService {
         this.removeListener(this.NEW_NOTIFICATION);
     }
 
-    private _refreshAccessToken(): Observable<void> {
-        return this._http.post<void>(`${this._notificationApi}/new_access_token`, {}, {
-            withCredentials: true,
-            context: new HttpContext().set(SKIP_AUTH_ERROR_HANDLING, true),
-        });
-    }
+            private _refreshAccessToken(): Observable<{ success: boolean; token?: string }> {
+                return this._http.post<{ success: boolean; token?: string }>(`${this._notificationApi}/new_access_token`, {}, {
+                    withCredentials: true,
+                    context: new HttpContext().set(SKIP_AUTH_ERROR_HANDLING, true),
+                });
+            }
 
     // ------------------------------------------------------------------------------------------------------------------------------
     // **************************************************[API For Notification]************************************************************
     // ------------------------------------------------------------------------------------------------------------------------------
 
     fetchAllNotifications(cursor?: string, limit?: number): Observable<IResponse<INotificationPage>> {
-        let params = new HttpParams();
-        if (cursor) params = params.set('cursor', cursor);
-        if (limit) params = params.set('limit', limit);
-        return this._http.get<IResponse<INotificationPage>>(`${this._notificationApi}`, { params });
-    }
+                let params = new HttpParams();
+                if (cursor) params = params.set('cursor', cursor);
+                if (limit) params = params.set('limit', limit);
+                return this._http.get<IResponse<INotificationPage>>(`${this._notificationApi}`, { params });
+            }
 
     markAsReadApi(id: string): Observable<IResponse<INotification>> {
-        return this._http.patch<IResponse<INotification>>(`${this._notificationApi}/mark-read/${id}`, {});
-    }
+                return this._http.patch<IResponse<INotification>>(`${this._notificationApi}/mark-read/${id}`, {});
+            }
 
     markAllAsReadApi(): Observable<IResponse<INotification[]>> {
-        return this._http.patch<IResponse<INotification[]>>(`${this._notificationApi}/mark-all-read`, {});
-    }
+                return this._http.patch<IResponse<INotification[]>>(`${this._notificationApi}/mark-all-read`, {});
+            }
 
     deleteNotificationApi(id: string): Observable<IResponse<void>> {
-        return this._http.delete<IResponse<void>>(`${this._notificationApi}/${id}`);
-    }
+                return this._http.delete<IResponse<void>>(`${this._notificationApi}/${id}`);
+            }
 
     clearAllApi(): Observable<IResponse<void>> {
-        return this._http.delete<IResponse<void>>(`${this._notificationApi}/clear-all`);
-    }
+                return this._http.delete<IResponse<void>>(`${this._notificationApi}/clear-all`);
+            }
 
     sendNotification(type: NotificationType) {
-        return this._http.post(`${this._notificationApi}/send_notification`, { type });
-    }
+                return this._http.post(`${this._notificationApi}/send_notification`, { type });
+            }
 
-}
+        }
