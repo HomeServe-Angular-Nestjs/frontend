@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component, EventEmitter, inject, OnDestroy, OnInit, Output } from "@angular/core";
+import { Component, EventEmitter, inject, Input, OnDestroy, OnInit, Output } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ToggleType } from "../../../../../../core/models/filter.model";
 import { DebounceService } from "../../../../../../core/services/public/debounce.service";
@@ -18,6 +18,11 @@ export class ProviderServiceFilterComponent implements OnInit, OnDestroy {
 
     private _destroy = new Subject<void>();
 
+    @Input() set status(value: StatusToggleType) {
+        if (value && value !== this.selectedServiceStatus) {
+            this.selectedServiceStatus = value;
+        }
+    }
     @Output() filtersChanged = new EventEmitter<IServiceFilter>();
 
     serviceStatusOptions: { value: StatusToggleType, label: string }[] = [
@@ -75,6 +80,10 @@ export class ProviderServiceFilterComponent implements OnInit, OnDestroy {
         this.selectedSortOption = SortEnum.LATEST;
         this.searchText = '';
         this._emitChanges();
+    }
+
+    get hasActiveAdvancedFilters(): boolean {
+        return this.selectedServiceStatus !== 'all' || this.selectedSortOption !== SortEnum.LATEST;
     }
 
     private _emitChanges() {

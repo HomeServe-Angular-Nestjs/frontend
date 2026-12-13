@@ -9,7 +9,7 @@
         </button>
         <h1 class="text-base sm:text-lg font-semibold text-slate-900 truncate">
           <ng-container *ngIf="(providerHeader$ | async) as headerTitle">
-            <span class="md:hidden">{{ headerTitle === 'Booking Management' ? 'Bookings' : headerTitle }}</span>
+            <span class="md:hidden">{{ getMobileTitle(headerTitle) }}</span>
             <span class="hidden md:inline">{{ headerTitle }}</span>
           </ng-container>
         </h1>

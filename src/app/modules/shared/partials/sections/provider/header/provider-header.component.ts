@@ -108,6 +108,12 @@ export class ProviderHeaderComponent implements OnInit, OnDestroy {
     this.menuClick.emit();
   }
 
+  getMobileTitle(title: string | null): string {
+    if (title === 'Booking Management') return 'Bookings';
+    if (title === 'Service Management') return 'Services';
+    return title ?? '';
+  }
+
   toggleMobileSearch(): void {
     this.mobileSearchOpen = !this.mobileSearchOpen;
     if (this.mobileSearchOpen) {
