@@ -1,4 +1,4 @@
-const domainName = 'https://16-176-76-197.sslip.io/api';
+const domainName = 'https://main.d1fgz8w9qpwkbs.amplifyapp.com/api';
 
 export const PRODUCTION = true;
 
