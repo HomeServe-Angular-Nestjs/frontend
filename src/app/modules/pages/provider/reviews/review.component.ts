@@ -32,6 +32,21 @@ export class ProviderReviewComponent implements OnInit, OnDestroy {
   });
 
   page = signal(1);
+  isMobileFiltersOpen = signal(false);
+
+  activeFilterCount = computed(() => {
+    const f = this.filter();
+    let count = 0;
+    if (f.search && f.search.trim().length > 0) count++;
+    if (f.rating !== 'all') count++;
+    if (f.time !== 'all') count++;
+    if (f.sort !== 'desc') count++;
+    return count;
+  });
+
+  toggleMobileFilters() {
+    this.isMobileFiltersOpen.update(v => !v);
+  }
 
   dataSignal = toSignal(
     combineLatest([
