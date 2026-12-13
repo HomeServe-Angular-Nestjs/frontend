@@ -1,20 +1,22 @@
-<section class="card space-y-6">
+<section class="card space-y-4">
 
     <!-- HEADER -->
-    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
         <div class="space-y-1">
             <h2 class="section-title">Work Hours</h2>
             <p class="section-subtext">Set when you're available for bookings</p>
         </div>
 
         <!-- MODE TOGGLE -->
-        <div class="segmented">
-            <button type="button" (click)="setMode('manage')" class="segmented-btn"
-                [ngClass]="mode === 'manage' ? 'segmented-btn--active' : ''">
+        <div class="grid grid-cols-2 w-full sm:w-auto sm:inline-grid bg-slate-100 p-1 rounded-xl gap-1">
+            <button type="button" (click)="setMode('manage')"
+                class="px-4 py-2 rounded-lg text-xs transition-all text-center whitespace-nowrap"
+                [ngClass]="mode === 'manage' ? 'bg-white text-slate-900 shadow-sm font-semibold' : 'text-slate-600 hover:text-slate-900 font-medium'">
                 Edit
             </button>
-            <button type="button" (click)="setMode('preview')" class="segmented-btn"
-                [ngClass]="mode === 'preview' ? 'segmented-btn--active' : ''">
+            <button type="button" (click)="setMode('preview')"
+                class="px-4 py-2 rounded-lg text-xs transition-all text-center whitespace-nowrap"
+                [ngClass]="mode === 'preview' ? 'bg-white text-slate-900 shadow-sm font-semibold' : 'text-slate-600 hover:text-slate-900 font-medium'">
                 Preview
             </button>
         </div>
@@ -36,35 +38,51 @@
             <i class="fas fa-circle-exclamation"></i>
             You have unsaved changes
         </p>
-        <button class="btn-primary" [disabled]="isSaving" (click)="saveWorkHours()">
+        <button class="btn-primary !bg-green-700 hover:!bg-green-800" [disabled]="isSaving" (click)="saveWorkHours()">
             <i *ngIf="isSaving" class="fas fa-circle-notch fa-spin"></i>
             {{ isSaving ? 'Saving…' : 'Save changes' }}
         </button>
     </div>
 
     <!-- PREVIEW: TIMELINE VIEW -->
-    <div *ngIf="mode === 'preview' && !isLoading" class="space-y-3 animate-fadeIn">
+    <div *ngIf="mode === 'preview' && !isLoading" class="space-y-2.5 sm:space-y-3 animate-fadeIn">
 
-        <div *ngFor="let day of weeklyAvailability" class="rounded-lg border border-neutral-200 p-4"
-            [ngClass]="day.active ? 'bg-white' : 'bg-neutral-50'">
+        <div *ngFor="let day of weeklyAvailability" class="rounded-xl border border-slate-200 p-3.5 sm:p-4"
+            [ngClass]="day.active ? 'bg-white' : 'bg-slate-50/70'">
 
             <!-- SUMMARY ROW -->
-            <div class="flex items-center gap-3">
-                <span class="w-28 shrink-0 font-semibold text-gray-700">{{ day.label | titlecase }}</span>
+            <div class="flex items-center justify-between gap-2" [ngClass]="{ 'mb-2.5': day.active }">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-sm font-semibold text-slate-900 shrink-0 whitespace-nowrap md:w-24">
+                        <span class="md:hidden">{{ (day.label | slice:0:3) | titlecase }}</span>
+                        <span class="hidden md:inline">{{ day.label | titlecase }}</span>
+                    </span>
 
-                <span *ngIf="!day.active" class="badge badge-gray">Unavailable</span>
-                <span *ngIf="day.active" class="badge badge-green">
-                    {{ day.timeRanges.length }} range{{ day.timeRanges.length === 1 ? '' : 's' }}
+                    <span *ngIf="!day.active"
+                        class="whitespace-nowrap shrink-0 text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">
+                        Unavailable
+                    </span>
+                    <span *ngIf="day.active"
+                        class="whitespace-nowrap shrink-0 text-[11px] font-medium px-2 py-0.5 rounded-full bg-green-50 text-green-700 tabular-nums">
+                        {{ day.timeRanges.length }} range{{ day.timeRanges.length === 1 ? '' : 's' }}
+                    </span>
+                </div>
+
+                <!-- Mobile Time Summary (< md) -->
+                <span *ngIf="day.active"
+                    class="md:hidden text-xs font-medium text-slate-500 tabular-nums whitespace-nowrap shrink-0">
+                    {{ day.timeRanges.length === 1 ? (day.timeRanges[0].from + ' – ' + day.timeRanges[0].to) : (day.timeRanges.length + ' slots') }}
                 </span>
 
-                <span class="min-w-0 truncate text-sm text-neutral-700">
+                <!-- Desktop Time Summary (md+) -->
+                <span *ngIf="day.active" class="hidden md:inline min-w-0 truncate text-sm text-slate-700 tabular-nums">
                     <ng-container *ngFor="let slot of visibleSummaryRanges(day); let first = first">
                         <span *ngIf="!first"> • </span>{{ slot.from }}–{{ slot.to }}
                     </ng-container>
                     <span *ngIf="summaryExtraCount(day) > 0" class="group relative inline-flex align-middle cursor-help">
-                        <span class="ml-2 font-medium text-neutral-500">+{{ summaryExtraCount(day) }} more</span>
+                        <span class="ml-2 font-medium text-slate-500">+{{ summaryExtraCount(day) }} more</span>
                         <span role="tooltip"
-                            class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1 z-20 hidden whitespace-nowrap rounded bg-neutral-900 px-2 py-1 text-xs text-white shadow-lg group-hover:block">
+                            class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1 z-20 hidden whitespace-nowrap rounded bg-slate-900 px-2 py-1 text-xs text-white shadow-lg group-hover:block">
                             {{ summaryText(day) }}
                         </span>
                     </span>
@@ -72,17 +90,17 @@
             </div>
 
             <!-- INACTIVE DAY MESSAGE -->
-            <p *ngIf="!day.active" class="mt-1 text-xs text-neutral-400">No working hours set</p>
+            <p *ngIf="!day.active" class="mt-1 text-xs text-slate-400">No working hours set</p>
 
             <!-- TIMELINE BAR (active days only) -->
-            <div *ngIf="day.active" class="relative mt-2">
+            <div *ngIf="day.active" class="relative">
 
                 <!-- TRACK -->
-                <div class="relative h-12 rounded-lg bg-neutral-200/40">
+                <div class="relative h-7 sm:h-10 w-full rounded-lg bg-slate-100 overflow-hidden">
 
                     <!-- GRID LINES (every 6h) -->
                     <div *ngFor="let pos of gridLinePositions"
-                        class="absolute top-0 bottom-0 border-l border-neutral-200"
+                        class="absolute top-0 bottom-0 border-l border-slate-200/80"
                         [style.left]="pos + '%'"></div>
 
                     <!-- SEGMENTS / DOTS -->
@@ -90,15 +108,15 @@
                         [style.left]="seg.isDot ? (seg.left + seg.width / 2) + '%' : seg.left + '%'"
                         [style.width]="seg.isDot ? '8px' : seg.width + '%'">
 
-                        <div *ngIf="!seg.isDot" class="absolute inset-0 rounded-md bg-green-400/80"
+                        <div *ngIf="!seg.isDot" class="absolute inset-y-0 inset-x-[1px] rounded-sm bg-green-600/85"
                             [attr.aria-label]="rangeAriaLabel(seg)"></div>
 
                         <div *ngIf="seg.isDot" class="absolute inset-0 flex items-center">
-                            <div class="h-2.5 w-2.5 rounded-full bg-green-400/80" [attr.aria-label]="rangeAriaLabel(seg)"></div>
+                            <div class="h-2.5 w-2.5 rounded-full bg-green-600/85" [attr.aria-label]="rangeAriaLabel(seg)"></div>
                         </div>
 
                         <div role="tooltip"
-                            class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1 z-20 hidden whitespace-nowrap rounded bg-neutral-900 px-2 py-1 text-xs text-white shadow-lg group-hover:block">
+                            class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1 z-20 hidden whitespace-nowrap rounded bg-slate-900 px-2 py-1 text-xs text-white shadow-lg group-hover:block">
                             <div class="font-medium">{{ seg.from }} – {{ seg.to }}</div>
                             <div>Duration: {{ seg.durationLabel }}</div>
                         </div>
@@ -106,7 +124,7 @@
                 </div>
 
                 <!-- TIME SCALE -->
-                <div class="pointer-events-none mt-1 flex justify-between text-xs text-neutral-500 font-medium">
+                <div class="pointer-events-none mt-1.5 px-0.5 flex items-center justify-between text-[10px] sm:text-xs text-slate-400 font-medium tabular-nums">
                     <span *ngFor="let marker of timeScaleMarkers">{{ marker.label }}</span>
                 </div>
             </div>
@@ -117,47 +135,67 @@
     <div *ngIf="mode === 'manage' && !isLoading" class="space-y-3">
 
         <div *ngFor="let day of weeklyAvailability"
-            class="flex flex-col gap-3 p-4 rounded-lg border transition-colors duration-150"
-            [ngClass]="day.active ? 'bg-white border-neutral-200' : 'bg-neutral-50 border-neutral-200'">
+            class="flex flex-col gap-3 p-3.5 sm:p-4 rounded-lg border transition-colors duration-150"
+            [ngClass]="day.active ? 'bg-white border-slate-200' : 'bg-slate-50/70 border-slate-200'">
 
             <!-- DAY HEADER -->
-            <div class="flex items-center gap-3 flex-wrap">
-                <span class="font-semibold text-gray-700">{{ day.label | titlecase }}</span>
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <button *ngIf="day.active && day.timeRanges.length" type="button"
+                        (click)="toggleDayCollapse(day)"
+                        [attr.aria-expanded]="!isDayCollapsed(day)"
+                        class="md:hidden inline-flex items-center justify-center w-6 h-6 -ml-1 rounded-md text-slate-500 hover:bg-slate-100 shrink-0 transition-colors"
+                        aria-label="Toggle day slots">
+                        <i class="fas fa-chevron-down text-[10px] transition-transform duration-200"
+                            [class.rotate-180]="!isDayCollapsed(day)"></i>
+                    </button>
 
-                <span *ngIf="!day.active" class="badge badge-gray">Unavailable</span>
-                <span *ngIf="day.active && day.timeRanges.length" class="badge badge-green">
-                    {{ day.timeRanges.length }} slot{{ day.timeRanges.length === 1 ? '' : 's' }}
-                </span>
+                    <span class="font-semibold text-slate-800 whitespace-nowrap shrink-0">
+                        <span class="md:hidden">{{ (day.label | slice:0:3) | titlecase }}</span>
+                        <span class="hidden md:inline">{{ day.label | titlecase }}</span>
+                    </span>
 
-                <div class="ml-auto flex items-center gap-2">
+                    <span *ngIf="!day.active" class="badge badge-gray shrink-0">Unavailable</span>
+                    <span *ngIf="day.active && day.timeRanges.length" class="badge badge-green shrink-0 tabular-nums">
+                        {{ day.timeRanges.length }} slot{{ day.timeRanges.length === 1 ? '' : 's' }}
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
                     <button *ngIf="!day.active" type="button"
-                        class="text-sm font-medium text-green-600 hover:text-green-700 transition"
+                        class="text-xs sm:text-sm font-medium text-green-700 hover:text-green-800 whitespace-nowrap shrink-0 transition"
                         (click)="openAddSlot(day)">
-                        <i class="fas fa-plus mr-1"></i>Set availability
+                        <span class="md:hidden">+ Add</span>
+                        <span class="hidden md:inline"><i class="fas fa-plus mr-1"></i>Set availability</span>
                     </button>
 
                     <button *ngIf="day.active && !isEditor(day)" type="button"
-                        class="btn-primary !px-3 !py-1.5 text-xs"
+                        class="btn-primary !bg-green-700 hover:!bg-green-800 !px-2.5 h-8 md:h-auto md:!px-3 md:!py-1.5 text-xs whitespace-nowrap shrink-0"
                         (click)="openAddSlot(day)">
-                        <i class="fas fa-plus"></i> Add time slot
+                        <span class="md:hidden">+ Slot</span>
+                        <span class="hidden md:inline"><i class="fas fa-plus"></i> Add time slot</span>
                     </button>
                 </div>
             </div>
 
             <!-- SLOT PILLS -->
-            <div *ngIf="day.active" class="flex flex-wrap items-center gap-2">
-                <div *ngFor="let slot of day.timeRanges; let i = index" class="slot-pill">
-                    <span class="font-semibold text-gray-800">{{ slot.from }} – {{ slot.to }}</span>
+            <div *ngIf="day.active" class="flex flex-wrap items-center gap-2"
+                [ngClass]="{ 'hidden md:flex': isDayCollapsed(day) && !isEditor(day) }">
+                <div *ngFor="let slot of day.timeRanges; let i = index"
+                    class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border border-slate-200 bg-slate-50/70 w-full sm:w-auto">
+                    <span class="text-sm font-semibold text-slate-800 tabular-nums whitespace-nowrap">{{ slot.from }} – {{ slot.to }}</span>
 
-                    <button type="button" class="icon-btn" title="Edit slot"
-                        (click)="startEditSlot(day, i)">
-                        <i class="fas fa-pen text-[11px]"></i>
-                    </button>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" class="icon-btn" title="Edit slot"
+                            (click)="startEditSlot(day, i)">
+                            <i class="fas fa-pen text-[11px]"></i>
+                        </button>
 
-                    <button type="button" class="icon-btn icon-btn--danger" title="Remove slot"
-                        (click)="removeSlot(day, i)">
-                        <i class="fas fa-trash text-[11px]"></i>
-                    </button>
+                        <button type="button" class="icon-btn icon-btn--danger" title="Remove slot"
+                            (click)="removeSlot(day, i)">
+                            <i class="fas fa-trash text-[11px]"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -193,7 +231,7 @@
                 </p>
 
                 <div class="flex items-center gap-2">
-                    <button type="button" class="btn-primary !px-4 !py-1.5 text-sm" (click)="confirmEditor()">
+                    <button type="button" class="btn-primary !bg-green-700 hover:!bg-green-800 !px-4 !py-1.5 text-sm" (click)="confirmEditor()">
                         <i class="fas fa-check mr-1"></i> Confirm
                     </button>
                     <button type="button" class="btn-secondary !px-4 !py-1.5 text-sm" (click)="closeEditor()">

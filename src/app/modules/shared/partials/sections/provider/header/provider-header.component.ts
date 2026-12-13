@@ -111,6 +111,7 @@ export class ProviderHeaderComponent implements OnInit, OnDestroy {
   getMobileTitle(title: string | null): string {
     if (title === 'Booking Management') return 'Bookings';
     if (title === 'Service Management') return 'Services';
+    if (title === 'Availability Management') return 'Availability';
     return title ?? '';
   }
 

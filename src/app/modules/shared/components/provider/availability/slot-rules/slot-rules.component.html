@@ -1,39 +1,55 @@
-<section class="card space-y-6">
+<section class="card space-y-4">
 
-    <div class="space-y-1">
-        <h2 class="section-title">Buffer time</h2>
+    <div class="space-y-1 relative">
+        <div class="flex items-center gap-2">
+            <h2 class="section-title">Buffer time</h2>
+            <button type="button" (click)="toggleBufferHelp()" [attr.aria-expanded]="showBufferHelp()"
+                aria-label="Buffer time explanation"
+                class="w-5 h-5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold inline-flex items-center justify-center transition-colors shrink-0">
+                ?
+            </button>
+        </div>
         <p class="section-subtext">Buffer time adds a gap between bookings to avoid overlap.</p>
+
+        <!-- Popover Backdrop -->
+        <div *ngIf="showBufferHelp()" (click)="closeBufferHelp()" class="fixed inset-0 z-20"></div>
+
+        <!-- Popover -->
+        <div *ngIf="showBufferHelp()"
+            class="absolute left-0 top-8 z-30 w-72 max-w-[calc(100vw-3rem)] rounded-lg border border-green-200 bg-white p-3 shadow-md text-xs text-slate-700 leading-relaxed">
+            A 10:00 – 11:00 booking of buffer 30 min stays blocked until 11:30
+        </div>
     </div>
 
     <!-- SKELETON LOADING -->
-    <div *ngIf="isLoading()" class="max-w-md space-y-5">
-        <div class="flex items-center gap-3">
-            <div class="skeleton !rounded-lg h-11 w-9"></div>
-            <div class="skeleton h-11 flex-1"></div>
-            <div class="skeleton !rounded-lg h-11 w-9"></div>
+    <div *ngIf="isLoading()" class="max-w-md space-y-4">
+        <div class="flex items-center gap-2.5">
+            <div class="skeleton !rounded-lg h-11 w-11"></div>
+            <div class="skeleton h-11 flex-1 rounded-lg"></div>
+            <div class="skeleton !rounded-lg h-11 w-11"></div>
         </div>
-        <div class="skeleton h-10 w-full"></div>
+        <div class="skeleton h-11 w-32 rounded-lg"></div>
     </div>
 
-    <form *ngIf="!isLoading()" class="max-w-md space-y-5" (submit)="onSubmit()">
+    <form *ngIf="!isLoading()" class="max-w-md space-y-4" (submit)="onSubmit()">
 
         <!-- Stepper input -->
-        <div class="flex items-center gap-3">
-            <button type="button" class="stepper-btn" aria-label="Decrease buffer"
+        <div class="flex items-center gap-2.5">
+            <button type="button" class="stepper-btn h-11 w-11 shrink-0 rounded-lg" aria-label="Decrease buffer"
                 [disabled]="!canDecrement() || isSaving()" (click)="applyStep(-5)">
                 <i class="fas fa-minus text-sm"></i>
             </button>
 
-            <div class="relative flex-1">
+            <div class="relative flex-1 min-w-0">
                 <input type="number" min="0" [max]="MAX_BUFFER_MINUTES" [value]="bufferTime()"
-                    (input)="onBufferInput($event)"
-                    class="input-field block w-full !pr-11 !py-3" aria-label="Buffer duration in minutes" />
-                <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-gray-400">
+                    (input)="onBufferInput($event)" class="input-field block w-full h-11 !pr-11 tabular-nums rounded-lg"
+                    aria-label="Buffer duration in minutes" />
+                <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-slate-400">
                     min
                 </span>
             </div>
 
-            <button type="button" class="stepper-btn" aria-label="Increase buffer"
+            <button type="button" class="stepper-btn h-11 w-11 shrink-0 rounded-lg" aria-label="Increase buffer"
                 [disabled]="isSaving()" (click)="applyStep(5)">
                 <i class="fas fa-plus text-sm"></i>
             </button>
@@ -45,18 +61,11 @@
             Maximum buffer time is {{ MAX_BUFFER_MINUTES }} minutes (24 hours). Value has been adjusted.
         </p>
 
-        <!-- Example feedback -->
-        <div class="rounded-lg border border-green-200 bg-green-50/50 px-3 py-2.5 text-xs text-gray-700 flex items-center gap-2">
-            <i class="fas fa-circle-info text-green-600"></i>
-            <span>
-                A <strong>10:00 – 11:00</strong> booking stays blocked until
-                <strong>{{ exampleUnavailableUntil() }}</strong>
-            </span>
-        </div>
-
         <!-- Save -->
-        <div class="flex items-center gap-3 pt-2">
-            <button type="submit" [disabled]="!isDirty() || isSaving()" class="btn-primary">
+        <div class="flex items-center gap-3 pt-1">
+            <button type="submit" [disabled]="!isDirty() || isSaving()"
+                class="btn-primary !bg-green-700 hover:!bg-green-800 whitespace-nowrap h-11 px-4 rounded-lg text-sm
+                font-semibold shrink-0">
                 <i class="fas" [ngClass]="isSaving() ? 'fa-circle-notch fa-spin' : 'fa-check mr-1'"></i>
                 {{ isSaving() ? 'Saving…' : 'Save buffer' }}
             </button>
@@ -66,7 +75,7 @@
                 You have unsaved changes
             </span>
 
-            <span *ngIf="!isDirty() && !isSaving()" class="text-xs text-gray-400">
+            <span *ngIf="!isDirty() && !isSaving()" class="text-xs text-slate-500 tabular-nums">
                 Current: {{ bufferTime() }} min
             </span>
         </div>
