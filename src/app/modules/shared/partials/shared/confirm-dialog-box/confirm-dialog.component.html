@@ -1,29 +1,31 @@
-<div class="max-w-md p-6 rounded-lg bg-white shadow-lg">
-    <h2 class="flex items-center text-xl font-semibold text-gray-800">
-        <mat-icon class="text-red-500 mr-2">warning</mat-icon>
-        {{ data.title }}
+<div class="w-full max-w-sm rounded-2xl bg-white p-5 sm:p-6 shadow-xl border border-slate-100">
+    <h2 class="flex items-center gap-2.5 text-lg font-bold text-slate-900">
+        <span class="w-9 h-9 rounded-xl bg-red-50 flex items-center justify-center shrink-0">
+            <mat-icon class="text-red-600 !w-5 !h-5 !text-[20px] leading-none">warning</mat-icon>
+        </span>
+        <span class="min-w-0 break-words">{{ data.title }}</span>
     </h2>
 
-    <mat-dialog-content class="mt-4 text-gray-700">
-        <p class="whitespace-pre-line">{{ data.message }}</p>
-    </mat-dialog-content>
+    <div class="mt-2">
+        <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-line">{{ data.message }}</p>
+    </div>
 
-    <mat-dialog-actions align="end" class="mt-6 flex justify-end gap-3">
+    <div class="grid grid-cols-2 gap-3 mt-6">
         <ng-container *ngIf="data.isConfirm; else okOnly">
-            <button mat-stroked-button (click)="dialogRef.close(false)"
-                class="border border-gray-400 text-gray-700 hover:bg-gray-100 px-4 py-2 rounded-md transition">
+            <button type="button" (click)="dialogRef.close(false)"
+                class="h-11 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 whitespace-nowrap transition-colors">
                 Cancel
             </button>
-            <button mat-raised-button color="primary" (click)="dialogRef.close(true)"
-                class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition">
+            <button type="button" (click)="dialogRef.close(true)"
+                class="h-11 px-4 rounded-xl bg-red-600 hover:bg-red-700 active:bg-red-800 text-sm font-semibold text-white shadow-sm whitespace-nowrap transition-colors">
                 Confirm
             </button>
         </ng-container>
         <ng-template #okOnly>
-            <button mat-raised-button color="primary" (click)="dialogRef.close(true)"
-                class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition">
+            <button type="button" (click)="dialogRef.close(true)"
+                class="col-span-2 h-11 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-sm font-semibold text-white shadow-sm whitespace-nowrap transition-colors">
                 OK
             </button>
         </ng-template>
-    </mat-dialog-actions>
+    </div>
 </div>

@@ -1,13 +1,15 @@
-<div *ngIf="sortedTransactions?.length" class="p-4 sm:p-6 space-y-3">
+<div *ngIf="sortedTransactions.length" class="p-4 sm:p-6 space-y-3">
     <div *ngFor="let tnx of sortedTransactions"
         class="flex items-start justify-between gap-3 p-3 sm:p-3.5 rounded-xl border border-slate-100 hover:bg-slate-50/60 transition-colors">
         <div class="flex items-start gap-3 min-w-0 flex-1">
             <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
                 [ngClass]="tnx.direction === 'credit' ? 'bg-green-50 text-green-700' : 'bg-rose-50 text-rose-600'">
-                <i class="fas text-xs" [ngClass]="tnx.direction === 'credit' ? 'fa-arrow-down-left' : 'fa-arrow-up-right'"></i>
+                <i class="fas text-xs"
+                    [ngClass]="tnx.direction === 'credit' ? 'fa-arrow-down-left' : 'fa-arrow-up-right'"></i>
             </div>
             <div class="min-w-0 flex-1">
-                <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">{{ displayType(tnx.transactionType) }}</p>
+                <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">{{ displayType(tnx.transactionType) }}
+                </p>
                 <p class="text-[11px] text-slate-500 mt-0.5 truncate">
                     <span class="capitalize">{{ tnx.source }}</span>
                     <span class="mx-1 text-slate-300">&middot;</span>
@@ -19,10 +21,10 @@
         <div class="shrink-0 text-right flex flex-col items-end gap-1">
             <span class="text-xs sm:text-sm font-bold whitespace-nowrap tabular-nums"
                 [ngClass]="tnx.direction === 'credit' ? 'text-green-700' : 'text-rose-600'">
-                {{ tnx.direction === 'credit' ? '+' : '&minus;' }}{{ tnx.amount / 100 | currency:'INR':'symbol':'1.2-2' }}
+                {{ tnx.direction === 'credit' ? '+' : '&minus;' }}{{ tnx.amount / 100 | currency:'INR':'symbol':'1.2-2'
+                }}
             </span>
-            <span *ngIf="tnx.status"
-                class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase whitespace-nowrap"
+            <span *ngIf="tnx.status" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase whitespace-nowrap"
                 [ngClass]="{
                     'bg-green-50 text-green-700': tnx.status === 'success',
                     'bg-rose-50 text-rose-700': tnx.status === 'failed',
